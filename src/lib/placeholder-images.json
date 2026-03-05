@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "app-headspace",
+      "description": "Headspace app logo",
+      "imageUrl": "https://picsum.photos/seed/headspace/200/200",
+      "imageHint": "meditation app"
+    },
+    {
+      "id": "app-calm",
+      "description": "Calm app logo",
+      "imageUrl": "https://picsum.photos/seed/calm/200/200",
+      "imageHint": "sleep app"
+    },
+    {
+      "id": "device-ouraring",
+      "description": "Oura Ring device",
+      "imageUrl": "https://picsum.photos/seed/ouraring/200/200",
+      "imageHint": "smart ring"
+    },
+    {
+      "id": "device-applewatch",
+      "description": "Apple Watch device",
+      "imageUrl": "https://picsum.photos/seed/applewatch/200/200",
+      "imageHint": "smart watch"
+    },
+    {
+      "id": "app-myfitnesspal",
+      "description": "MyFitnessPal app logo",
+      "imageUrl": "https://picsum.photos/seed/myfitnesspal/200/200",
+      "imageHint": "nutrition app"
+    },
+    {
+      "id": "device-whoop",
+      "description": "Whoop strap device",
+      "imageUrl": "https://picsum.photos/seed/whoop/200/200",
+      "imageHint": "fitness tracker"
+    }
+  ]
 }

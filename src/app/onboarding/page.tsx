@@ -1,0 +1,338 @@
+"use client";
+
+import { useState, useTransition, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/hooks/use-toast";
+import useLocalStorage from "@/hooks/use-local-storage";
+import type { OnboardingState, ClarifiedMeds, StoredGem } from "@/lib/types";
+import { HEALTH_GOALS } from "@/lib/constants";
+import {
+  generateGeminiGem,
+  medicationInputClarification,
+  recommendedDataTracking,
+} from "@/lib/actions";
+
+import {
+  ArrowLeft,
+  ArrowRight,
+  Cake,
+  HeartPulse,
+  MapPin,
+  Pill,
+  Sparkles,
+  Target,
+  BarChart,
+  Loader2,
+  Brain,
+  Smile,
+  Zap,
+} from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AnimatePresence, motion } from "framer-motion";
+import Logo from "@/components/Logo";
+
+const totalSteps = 7;
+
+export default function OnboardingPage() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [gems, setGems] = useLocalStorage<StoredGem[]>("aura-ascent-gems", []);
+  const [isPending, startTransition] = useTransition();
+
+  const [step, setStep] = useState(1);
+  const [onboardingData, setOnboardingData] = useState<OnboardingState>({
+    location: "",
+    birthday: "",
+    healthGoals: [],
+    medications: [],
+    recommendedTracking: [],
+    preferredTracking: [],
+    wellnessFocus: "",
+  });
+  const [clarifiedMeds, setClarifiedMeds] = useState<ClarifiedMeds | null>(
+    null
+  );
+
+  const goNext = () => setStep((s) => Math.min(s + 1, totalSteps));
+  const goBack = () => setStep((s) => Math.max(s - 1, 1));
+
+  const updateData = (data: Partial<OnboardingState>) => {
+    setOnboardingData((prev) => ({ ...prev, ...data }));
+  };
+
+  const handleHealthGoalsNext = () => {
+    startTransition(async () => {
+      if (onboardingData.healthGoals.length > 0) {
+        const { recommendedTrackingTypes } = await recommendedDataTracking({
+          healthGoals: onboardingData.healthGoals,
+        });
+        updateData({ recommendedTracking: recommendedTrackingTypes });
+      }
+      goNext();
+    });
+  };
+
+  const handleMedicationNext = () => {
+    if (clarifiedMeds && clarifiedMeds.clarificationNeeded) {
+      updateData({ medications: clarifiedMeds.medications });
+      setClarifiedMeds(null);
+      goNext();
+      return;
+    }
+
+    startTransition(async () => {
+      const rawInput = onboardingData.medications[0]?.name;
+      if (rawInput && rawInput.trim()) {
+        const result = await medicationInputClarification({
+          medicationInput: rawInput,
+        });
+        if (result.clarificationNeeded) {
+          setClarifiedMeds(result);
+        } else {
+          updateData({ medications: result.medications });
+          goNext();
+        }
+      } else {
+        updateData({ medications: [] });
+        goNext();
+      }
+    });
+  };
+  
+  const handleGenerateGem = () => {
+    startTransition(async () => {
+      try {
+        const gem = await generateGeminiGem({
+            ...onboardingData,
+            medications: onboardingData.medications.map(({name, dosage}) => ({name, dosage})) // remove notes
+        });
+        const newGem: StoredGem = {
+          ...gem,
+          id: new Date().toISOString(),
+          date: new Date().toLocaleDateString(),
+          isFavorite: false,
+          userInput: onboardingData
+        };
+        setGems([...gems, newGem]);
+        router.push(`/dashboard?gemId=${newGem.id}`);
+      } catch (error) {
+        toast({
+          variant: "destructive",
+          title: "Error Generating Gem",
+          description: "There was a problem creating your gem. Please try again.",
+        });
+        setStep(totalSteps - 1); // Go back to wellness focus step
+      }
+    });
+  };
+
+  const CurrentStep = useMemo(() => {
+    const motionProps = {
+        initial: { opacity: 0, y: 20 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: -20 },
+        transition: { duration: 0.3 }
+    };
+
+    switch (step) {
+      case 1:
+        return (
+          <motion.div {...motionProps} key={1}>
+            <h1 className="text-3xl font-bold mb-2 font-headline">Welcome to Aura Ascent</h1>
+            <p className="text-foreground/80 mb-6">Let's begin your personalized wellness journey.</p>
+            <p className="text-foreground/80 mb-6">This short process will help us understand your unique needs to craft a 'Gemini Gem' just for you.</p>
+          </motion.div>
+        );
+      case 2:
+        return (
+          <motion.div {...motionProps} key={2}>
+            <h2 className="text-2xl font-bold mb-6 font-headline">Tell us about yourself</h2>
+            <div className="space-y-4 max-w-sm mx-auto">
+              <div className="flex items-center gap-3">
+                <MapPin className="text-accent" />
+                <Input
+                  type="text"
+                  placeholder="Your Location (e.g., City, State)"
+                  value={onboardingData.location}
+                  onChange={(e) => updateData({ location: e.target.value })}
+                />
+              </div>
+              <div className="flex items-center gap-3">
+                <Cake className="text-accent" />
+                <Input
+                  type="date"
+                  value={onboardingData.birthday}
+                  onChange={(e) => updateData({ birthday: e.target.value })}
+                />
+              </div>
+            </div>
+          </motion.div>
+        );
+      case 3:
+        return (
+          <motion.div {...motionProps} key={3}>
+            <h2 className="text-2xl font-bold mb-6 font-headline">What are your health goals?</h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
+              {HEALTH_GOALS.map((goal) => (
+                <div key={goal} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={goal}
+                    checked={onboardingData.healthGoals.includes(goal)}
+                    onCheckedChange={(checked) => {
+                      const newGoals = checked
+                        ? [...onboardingData.healthGoals, goal]
+                        : onboardingData.healthGoals.filter((g) => g !== goal);
+                      updateData({ healthGoals: newGoals });
+                    }}
+                  />
+                  <Label htmlFor={goal} className="cursor-pointer">{goal}</Label>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        );
+      case 4:
+        return (
+          <motion.div {...motionProps} key={4}>
+            <h2 className="text-2xl font-bold mb-6 font-headline">List your medications</h2>
+            <p className="text-foreground/80 mb-4 max-w-xl mx-auto">
+              Enter any medications or supplements you're taking. Please include dosage if you can. (e.g., "Aspirin 81mg daily", "Vitamin D 2000 IU")
+            </p>
+            {clarifiedMeds ? (
+              <div className="space-y-4 text-left max-w-lg mx-auto">
+                <h3 className="text-lg font-semibold">Please clarify your medications:</h3>
+                {clarifiedMeds.medications.map((med, index) => (
+                  <Card key={index}>
+                    <CardContent className="pt-6">
+                      <p className="font-medium">{med.name}</p>
+                      <p className="text-sm text-muted-foreground">{med.dosage}</p>
+                      {med.notes && (
+                        <p className="mt-2 text-sm text-destructive bg-destructive/10 p-2 rounded-md">{med.notes}</p>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+                <p className="text-sm text-muted-foreground">Click "Next" to confirm and continue.</p>
+              </div>
+            ) : (
+              <Textarea
+                placeholder="List your medications here..."
+                className="min-h-[120px] max-w-lg mx-auto"
+                onChange={(e) => updateData({ medications: [{name: e.target.value, dosage: ''}] })}
+              />
+            )}
+          </motion.div>
+        );
+      case 5:
+        return (
+          <motion.div {...motionProps} key={5}>
+            <h2 className="text-2xl font-bold mb-6 font-headline">Preferred Data Tracking</h2>
+            <p className="text-foreground/80 mb-4">Based on your goals, we recommend tracking these areas.</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
+              {onboardingData.recommendedTracking.map((type) => (
+                <div key={type} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={type}
+                    checked={onboardingData.preferredTracking.includes(type)}
+                    onCheckedChange={(checked) => {
+                      const newTracking = checked
+                        ? [...onboardingData.preferredTracking, type]
+                        : onboardingData.preferredTracking.filter((t) => t !== type);
+                      updateData({ preferredTracking: newTracking });
+                    }}
+                  />
+                  <Label htmlFor={type} className="cursor-pointer">{type}</Label>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        );
+      case 6:
+        const focusOptions = [
+          { value: 'physical', label: 'Physical', icon: Zap },
+          { value: 'mental', label: 'Mental', icon: Brain },
+          { value: 'emotional', label: 'Emotional', icon: Smile },
+        ] as const;
+        return (
+          <motion.div {...motionProps} key={6}>
+            <h2 className="text-2xl font-bold mb-6 font-headline">Select a Wellness Focus</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+              {focusOptions.map(option => (
+                <Card 
+                  key={option.value}
+                  className={`cursor-pointer transition-all ${onboardingData.wellnessFocus === option.value ? 'ring-2 ring-primary border-primary' : 'hover:border-accent'}`}
+                  onClick={() => updateData({ wellnessFocus: option.value })}
+                >
+                  <CardHeader className="flex flex-col items-center justify-center text-center">
+                    <option.icon className="w-10 h-10 mb-2 text-accent" />
+                    <CardTitle>{option.label}</CardTitle>
+                  </CardHeader>
+                </Card>
+              ))}
+            </div>
+          </motion.div>
+        );
+      case 7:
+        return (
+          <motion.div {...motionProps} key={7} className="flex flex-col items-center justify-center">
+             <div className="relative mb-8">
+                <div className="absolute -inset-4 animate-pulse">
+                    <div className="w-full h-full max-w-sm mx-auto lg:mx-0 opacity-30 blur-2xl bg-gradient-to-r from-yellow-400 via-green-300 to-blue-400"></div>
+                </div>
+                <Logo className="w-24 h-24 text-foreground relative animate-pulse" />
+            </div>
+            <h2 className="text-2xl font-bold mb-4 font-headline">Crafting your Gemini Gem...</h2>
+            <p className="text-foreground/80">Personalizing your wellness advice.</p>
+          </motion.div>
+        );
+      default:
+        return null;
+    }
+  }, [step, onboardingData, clarifiedMeds]);
+
+  const handleNextClick = () => {
+    if (isPending) return;
+
+    if (step === 3) {
+      handleHealthGoalsNext();
+    } else if (step === 4) {
+      handleMedicationNext();
+    } else if (step === 6) {
+      setStep(7);
+      handleGenerateGem();
+    }
+    else {
+      goNext();
+    }
+  };
+
+  return (
+    <div className="container py-8 md:py-16">
+      <div className="max-w-4xl mx-auto">
+        <Progress value={(step / totalSteps) * 100} className="mb-8" />
+        <div className="text-center min-h-[350px] flex flex-col justify-center">
+            <AnimatePresence mode="wait">
+                {CurrentStep}
+            </AnimatePresence>
+        </div>
+        
+        {step < totalSteps && (
+          <div className="flex justify-between items-center mt-8">
+            <Button variant="ghost" onClick={goBack} disabled={step === 1 || isPending}>
+              <ArrowLeft className="mr-2 h-4 w-4" /> Back
+            </Button>
+            <Button onClick={handleNextClick} disabled={isPending}>
+              {isPending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/> Processing...</> : 'Next'} <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
