@@ -39,6 +39,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AnimatePresence, motion } from "framer-motion";
 import Logo from "@/components/Logo";
 import Confetti from "react-confetti";
+import {
+  generateGeminiGem,
+  medicationInputClarification,
+  recommendedDataTracking,
+} from "@/lib/actions";
 
 const totalSteps = 7;
 
@@ -89,8 +94,14 @@ export default function OnboardingPage() {
     }
   }, []);
 
-  const goNext = () => setStep((s) => Math.min(s + 1, totalSteps));
-  const goBack = () => setStep((s) => Math.max(s - 1, 1));
+  const goNext = () => {
+    setShowConfetti(false);
+    setStep((s) => Math.min(s + 1, totalSteps));
+  };
+  const goBack = () => {
+    setShowConfetti(false);
+    setStep((s) => Math.max(s - 1, 1));
+  };
 
   const updateData = (data: Partial<OnboardingState>) => {
     setOnboardingData((prev) => ({ ...prev, ...data }));
@@ -153,7 +164,7 @@ export default function OnboardingPage() {
       setTimeout(() => {
         setShowConfetti(false);
         setConfettiSource(null);
-      }, 5000);
+      }, 3000);
     } else {
       setShowConfetti(false);
       setConfettiSource(null);
@@ -163,7 +174,6 @@ export default function OnboardingPage() {
   const handleHealthGoalsNext = () => {
     startTransition(async () => {
       if (onboardingData.healthGoals.length > 0) {
-        const { recommendedDataTracking } = await import("@/lib/actions");
         try {
           const { recommendedTrackingTypes } = await recommendedDataTracking({
             healthGoals: onboardingData.healthGoals,
@@ -202,7 +212,6 @@ export default function OnboardingPage() {
     startTransition(async () => {
       const rawInput = onboardingData.medications[0]?.name;
       if (rawInput && rawInput.trim()) {
-        const { medicationInputClarification } = await import("@/lib/actions");
         try {
           const result = await medicationInputClarification({
             medicationInput: rawInput,
@@ -231,7 +240,6 @@ export default function OnboardingPage() {
   const handleGenerateGem = () => {
     startTransition(async () => {
       try {
-        const { generateGeminiGem } = await import("@/lib/actions");
         const gem = await generateGeminiGem({
           ...onboardingData,
           medications: onboardingData.medications.map(({ name, dosage }) => ({
@@ -412,50 +420,67 @@ export default function OnboardingPage() {
                   Our AI assistant needs a little more information. Please fill
                   in the missing details.
                 </p>
-                {medicationClarificationEdits.map((med, index) => (
-                  <Card key={index}>
-                    <CardContent className="pt-6 space-y-4">
-                      {clarifiedMeds.medications[index].notes && (
-                        <p className="text-sm text-foreground/80 bg-accent/20 p-3 rounded-md border border-accent/30">
-                          {clarifiedMeds.medications[index].notes}
-                        </p>
-                      )}
-                      <div>
-                        <Label htmlFor={`med-name-${index}`}>
-                          Medication Name
-                        </Label>
-                        <Input
-                          id={`med-name-${index}`}
-                          value={med.name}
-                          onChange={(e) =>
-                            handleMedClarificationChange(
-                              index,
-                              "name",
-                              e.target.value
-                            )
-                          }
-                          className="mt-1"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor={`med-dosage-${index}`}>Dosage</Label>
-                        <Input
-                          id={`med-dosage-${index}`}
-                          value={med.dosage}
-                          placeholder="e.g., 250mg daily"
-                          onChange={(e) =>
-                            handleMedClarificationChange(
-                              index,
-                              "dosage",
-                              e.target.value
-                            )
-                          }
-                          className="mt-1"
-                        />
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                {medicationClarificationEdits.map((med, index) => {
+                  const note = clarifiedMeds.medications[index].notes;
+                  const isDosageNote = !!note?.toLowerCase().includes("dosage");
+                  const isNameNote = !!note && !isDosageNote;
+
+                  return (
+                    <Card key={index}>
+                      <CardContent className="pt-6 space-y-4">
+                        <div>
+                          <Label htmlFor={`med-name-${index}`}>
+                            Medication Name
+                          </Label>
+                          <Input
+                            id={`med-name-${index}`}
+                            value={med.name}
+                            onChange={(e) =>
+                              handleMedClarificationChange(
+                                index,
+                                "name",
+                                e.target.value
+                              )
+                            }
+                            className={cn(
+                              "mt-1",
+                              isNameNote && "ring-1 ring-primary"
+                            )}
+                          />
+                          {isNameNote && (
+                            <p className="text-sm text-muted-foreground mt-1">
+                              {note}
+                            </p>
+                          )}
+                        </div>
+                        <div>
+                          <Label htmlFor={`med-dosage-${index}`}>Dosage</Label>
+                          <Input
+                            id={`med-dosage-${index}`}
+                            value={med.dosage}
+                            placeholder="e.g., 250mg daily"
+                            onChange={(e) =>
+                              handleMedClarificationChange(
+                                index,
+                                "dosage",
+                                e.target.value
+                              )
+                            }
+                            className={cn(
+                              "mt-1",
+                              isDosageNote && "ring-1 ring-primary"
+                            )}
+                          />
+                          {isDosageNote && (
+                            <p className="text-sm text-muted-foreground mt-1">
+                              {note}
+                            </p>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
                 <p className="text-sm text-muted-foreground pt-2">
                   Once you've made your changes, click "Next" to confirm and
                   continue.
