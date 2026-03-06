@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useMemo, lazy } from "react";
+import { useState, useTransition, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -65,10 +65,18 @@ export default function OnboardingPage() {
     startTransition(async () => {
       if (onboardingData.healthGoals.length > 0) {
         const { recommendedDataTracking } = await import("@/lib/actions");
-        const { recommendedTrackingTypes } = await recommendedDataTracking({
-          healthGoals: onboardingData.healthGoals,
-        });
-        updateData({ recommendedTracking: recommendedTrackingTypes });
+        try {
+            const { recommendedTrackingTypes } = await recommendedDataTracking({
+              healthGoals: onboardingData.healthGoals,
+            });
+            updateData({ recommendedTracking: recommendedTrackingTypes });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Could not fetch tracking recommendations.'
+            })
+        }
       }
       goNext();
     });
@@ -86,14 +94,22 @@ export default function OnboardingPage() {
       const rawInput = onboardingData.medications[0]?.name;
       if (rawInput && rawInput.trim()) {
         const { medicationInputClarification } = await import("@/lib/actions");
-        const result = await medicationInputClarification({
-          medicationInput: rawInput,
-        });
-        if (result.clarificationNeeded) {
-          setClarifiedMeds(result);
-        } else {
-          updateData({ medications: result.medications });
-          goNext();
+        try {
+            const result = await medicationInputClarification({
+              medicationInput: rawInput,
+            });
+            if (result.clarificationNeeded) {
+              setClarifiedMeds(result);
+            } else {
+              updateData({ medications: result.medications });
+              goNext();
+            }
+        } catch(error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Could not process medication information.'
+            })
         }
       } else {
         updateData({ medications: [] });
@@ -150,24 +166,32 @@ export default function OnboardingPage() {
       case 2:
         return (
           <motion.div {...motionProps} key={2}>
-            <h2 className="text-2xl font-bold mb-6 font-headline">Tell us about yourself</h2>
-            <div className="space-y-4 max-w-sm mx-auto">
-              <div className="flex items-center gap-3">
-                <MapPin className="text-accent" />
-                <Input
-                  type="text"
-                  placeholder="Your Location (e.g., City, State)"
-                  value={onboardingData.location}
-                  onChange={(e) => updateData({ location: e.target.value })}
-                />
+            <h2 className="text-2xl font-bold mb-6 font-headline">Let's get to know you a bit better</h2>
+            <div className="space-y-6 max-w-sm mx-auto text-left">
+              <div>
+                <Label htmlFor="location" className="font-semibold">Where are you in the world?</Label>
+                <div className="flex items-center gap-3 mt-2">
+                  <MapPin className="text-accent flex-shrink-0" />
+                  <Input
+                    id="location"
+                    type="text"
+                    placeholder="Your primary location (e.g. City, State or Country)"
+                    value={onboardingData.location}
+                    onChange={(e) => updateData({ location: e.target.value })}
+                  />
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <Cake className="text-accent" />
-                <Input
-                  type="date"
-                  value={onboardingData.birthday}
-                  onChange={(e) => updateData({ birthday: e.target.value })}
-                />
+              <div>
+                <Label htmlFor="birthday" className="font-semibold">What's your Birthday?</Label>
+                <div className="flex items-center gap-3 mt-2">
+                  <Cake className="text-accent flex-shrink-0" />
+                  <Input
+                    id="birthday"
+                    type="date"
+                    value={onboardingData.birthday}
+                    onChange={(e) => updateData({ birthday: e.target.value })}
+                  />
+                </div>
               </div>
             </div>
           </motion.div>
@@ -292,7 +316,7 @@ export default function OnboardingPage() {
       default:
         return null;
     }
-  }, [step, onboardingData, clarifiedMeds]);
+  }, [step, onboardingData, clarifiedMeds, toast]);
 
   const handleNextClick = () => {
     if (isPending) return;
