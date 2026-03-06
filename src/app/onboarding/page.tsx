@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useMemo, useEffect } from "react";
+import { useState, useTransition, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -57,6 +57,8 @@ export default function OnboardingPage() {
   const [birthdayMessage, setBirthdayMessage] = useState<string | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
+  const cakeIconRef = useRef<SVGSVGElement>(null);
+  const [confettiSource, setConfettiSource] = useState<{x: number, y: number, w: number, h: number} | null>(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -123,10 +125,23 @@ export default function OnboardingPage() {
 
     setBirthdayMessage(message);
     if (message) {
+      if (cakeIconRef.current) {
+        const rect = cakeIconRef.current.getBoundingClientRect();
+        setConfettiSource({
+          x: rect.left,
+          y: rect.top,
+          w: rect.width,
+          h: rect.height,
+        });
+      }
       setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 5000);
+      setTimeout(() => {
+        setShowConfetti(false);
+        setConfettiSource(null);
+      }, 5000);
     } else {
       setShowConfetti(false);
+      setConfettiSource(null);
     }
   };
 
@@ -272,7 +287,7 @@ export default function OnboardingPage() {
                   What's your Birthday?
                 </Label>
                 <div className="flex items-center gap-3 mt-2">
-                  <Cake className="text-accent flex-shrink-0" />
+                  <Cake ref={cakeIconRef} className="text-accent flex-shrink-0" />
                   <Input
                     id="birthday"
                     type="date"
@@ -482,6 +497,7 @@ export default function OnboardingPage() {
           width={windowSize.width}
           height={windowSize.height}
           recycle={false}
+          confettiSource={confettiSource ?? undefined}
         />
       )}
       <div className="max-w-4xl mx-auto">
