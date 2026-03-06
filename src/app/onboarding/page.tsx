@@ -8,11 +8,6 @@ import { useToast } from "@/hooks/use-toast";
 import useLocalStorage from "@/hooks/use-local-storage";
 import type { OnboardingState, ClarifiedMeds, StoredGem } from "@/lib/types";
 import { HEALTH_GOALS } from "@/lib/constants";
-import {
-  generateGeminiGem,
-  medicationInputClarification,
-  recommendedDataTracking,
-} from "@/lib/actions";
 
 import {
   ArrowLeft,
@@ -69,6 +64,7 @@ export default function OnboardingPage() {
   const handleHealthGoalsNext = () => {
     startTransition(async () => {
       if (onboardingData.healthGoals.length > 0) {
+        const { recommendedDataTracking } = await import("@/lib/actions");
         const { recommendedTrackingTypes } = await recommendedDataTracking({
           healthGoals: onboardingData.healthGoals,
         });
@@ -89,6 +85,7 @@ export default function OnboardingPage() {
     startTransition(async () => {
       const rawInput = onboardingData.medications[0]?.name;
       if (rawInput && rawInput.trim()) {
+        const { medicationInputClarification } = await import("@/lib/actions");
         const result = await medicationInputClarification({
           medicationInput: rawInput,
         });
@@ -108,6 +105,7 @@ export default function OnboardingPage() {
   const handleGenerateGem = () => {
     startTransition(async () => {
       try {
+        const { generateGeminiGem } = await import("@/lib/actions");
         const gem = await generateGeminiGem({
             ...onboardingData,
             medications: onboardingData.medications.map(({name, dosage}) => ({name, dosage})) // remove notes
