@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useMemo } from "react";
+import { useState, useTransition, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -31,6 +31,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AnimatePresence, motion } from "framer-motion";
 import Logo from "@/components/Logo";
+import Confetti from "react-confetti";
 
 const totalSteps = 7;
 
@@ -53,6 +54,23 @@ export default function OnboardingPage() {
   const [clarifiedMeds, setClarifiedMeds] = useState<ClarifiedMeds | null>(
     null
   );
+  const [birthdayMessage, setBirthdayMessage] = useState<string | null>(null);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowSize({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      });
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("resize", handleResize);
+      handleResize();
+      return () => window.removeEventListener("resize", handleResize);
+    }
+  }, []);
 
   const goNext = () => setStep((s) => Math.min(s + 1, totalSteps));
   const goBack = () => setStep((s) => Math.max(s - 1, 1));
@@ -61,21 +79,72 @@ export default function OnboardingPage() {
     setOnboardingData((prev) => ({ ...prev, ...data }));
   };
 
+  const handleBirthdayChange = (date: string) => {
+    updateData({ birthday: date });
+
+    if (!date) {
+      setBirthdayMessage(null);
+      setShowConfetti(false);
+      return;
+    }
+
+    const [year, month, day] = date.split("-").map(Number);
+    if (!year || !month || !day) {
+      setBirthdayMessage(null);
+      setShowConfetti(false);
+      return;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const currentYear = today.getFullYear();
+
+    const birthdayCandidates = [
+      new Date(currentYear - 1, month - 1, day),
+      new Date(currentYear, month - 1, day),
+      new Date(currentYear + 1, month - 1, day),
+    ];
+
+    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+
+    let message: string | null = null;
+    for (const bday of birthdayCandidates) {
+      const diff = bday.getTime() - today.getTime();
+      if (diff > 0 && diff <= thirtyDaysMs) {
+        message = "Happy (almost) Birthday!";
+        break;
+      }
+      if (diff < 0 && diff >= -thirtyDaysMs) {
+        message = "Happy (belated) Birthday!";
+        break;
+      }
+    }
+
+    setBirthdayMessage(message);
+    if (message) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 5000);
+    } else {
+      setShowConfetti(false);
+    }
+  };
+
   const handleHealthGoalsNext = () => {
     startTransition(async () => {
       if (onboardingData.healthGoals.length > 0) {
         const { recommendedDataTracking } = await import("@/lib/actions");
         try {
-            const { recommendedTrackingTypes } = await recommendedDataTracking({
-              healthGoals: onboardingData.healthGoals,
-            });
-            updateData({ recommendedTracking: recommendedTrackingTypes });
+          const { recommendedTrackingTypes } = await recommendedDataTracking({
+            healthGoals: onboardingData.healthGoals,
+          });
+          updateData({ recommendedTracking: recommendedTrackingTypes });
         } catch (error) {
-            toast({
-                variant: 'destructive',
-                title: 'Error',
-                description: 'Could not fetch tracking recommendations.'
-            })
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not fetch tracking recommendations.",
+          });
         }
       }
       goNext();
@@ -95,21 +164,21 @@ export default function OnboardingPage() {
       if (rawInput && rawInput.trim()) {
         const { medicationInputClarification } = await import("@/lib/actions");
         try {
-            const result = await medicationInputClarification({
-              medicationInput: rawInput,
-            });
-            if (result.clarificationNeeded) {
-              setClarifiedMeds(result);
-            } else {
-              updateData({ medications: result.medications });
-              goNext();
-            }
-        } catch(error) {
-            toast({
-                variant: 'destructive',
-                title: 'Error',
-                description: 'Could not process medication information.'
-            })
+          const result = await medicationInputClarification({
+            medicationInput: rawInput,
+          });
+          if (result.clarificationNeeded) {
+            setClarifiedMeds(result);
+          } else {
+            updateData({ medications: result.medications });
+            goNext();
+          }
+        } catch (error) {
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not process medication information.",
+          });
         }
       } else {
         updateData({ medications: [] });
@@ -117,21 +186,24 @@ export default function OnboardingPage() {
       }
     });
   };
-  
+
   const handleGenerateGem = () => {
     startTransition(async () => {
       try {
         const { generateGeminiGem } = await import("@/lib/actions");
         const gem = await generateGeminiGem({
-            ...onboardingData,
-            medications: onboardingData.medications.map(({name, dosage}) => ({name, dosage})) // remove notes
+          ...onboardingData,
+          medications: onboardingData.medications.map(({ name, dosage }) => ({
+            name,
+            dosage,
+          })), // remove notes
         });
         const newGem: StoredGem = {
           ...gem,
           id: new Date().toISOString(),
           date: new Date().toLocaleDateString(),
           isFavorite: false,
-          userInput: onboardingData
+          userInput: onboardingData,
         };
         setGems([...gems, newGem]);
         router.push(`/dashboard?gemId=${newGem.id}`);
@@ -139,7 +211,8 @@ export default function OnboardingPage() {
         toast({
           variant: "destructive",
           title: "Error Generating Gem",
-          description: "There was a problem creating your gem. Please try again.",
+          description:
+            "There was a problem creating your gem. Please try again.",
         });
         setStep(totalSteps - 1); // Go back to wellness focus step
       }
@@ -148,28 +221,41 @@ export default function OnboardingPage() {
 
   const CurrentStep = useMemo(() => {
     const motionProps = {
-        initial: { opacity: 0, y: 20 },
-        animate: { opacity: 1, y: 0 },
-        exit: { opacity: 0, y: -20 },
-        transition: { duration: 0.3 }
+      initial: { opacity: 0, y: 20 },
+      animate: { opacity: 1, y: 0 },
+      exit: { opacity: 0, y: -20 },
+      transition: { duration: 0.3 },
     };
 
     switch (step) {
       case 1:
         return (
           <motion.div {...motionProps} key={1}>
-            <h1 className="text-3xl font-bold mb-2 font-headline">Welcome to Aura Ascent</h1>
-            <p className="text-foreground/80 mb-6">Let's begin your personalized wellness journey</p>
-            <p className="text-foreground/80 mb-6 max-w-2xl mx-auto">I'm going to ask you a few questions to understand what your wellness goals are to determine what information we will want to track. This will empower you to know your body better and we'll work together to help you achieve your goals.</p>
+            <h1 className="text-3xl font-bold mb-2 font-headline">
+              Welcome to Aura Ascent
+            </h1>
+            <p className="text-foreground/80 mb-6">
+              Let's begin your personalized wellness journey
+            </p>
+            <p className="text-foreground/80 mb-6 max-w-2xl mx-auto">
+              I'm going to ask you a few questions to understand what your
+              wellness goals are to determine what information we will want to
+              track. This will empower you to know your body better and we'll
+              work together to help you achieve your goals.
+            </p>
           </motion.div>
         );
       case 2:
         return (
           <motion.div {...motionProps} key={2}>
-            <h2 className="text-2xl font-bold mb-6 font-headline">Let's get to know you a bit better</h2>
+            <h2 className="text-2xl font-bold mb-6 font-headline">
+              Let's get to know you a bit better
+            </h2>
             <div className="space-y-6 max-w-sm mx-auto text-left">
               <div>
-                <Label htmlFor="location" className="font-semibold">Where are you in the world?</Label>
+                <Label htmlFor="location" className="font-semibold">
+                  Where are you in the world?
+                </Label>
                 <div className="flex items-center gap-3 mt-2">
                   <MapPin className="text-accent flex-shrink-0" />
                   <Input
@@ -182,16 +268,30 @@ export default function OnboardingPage() {
                 </div>
               </div>
               <div>
-                <Label htmlFor="birthday" className="font-semibold">What's your Birthday?</Label>
+                <Label htmlFor="birthday" className="font-semibold">
+                  What's your Birthday?
+                </Label>
                 <div className="flex items-center gap-3 mt-2">
                   <Cake className="text-accent flex-shrink-0" />
                   <Input
                     id="birthday"
                     type="date"
                     value={onboardingData.birthday}
-                    onChange={(e) => updateData({ birthday: e.target.value })}
+                    onChange={(e) => handleBirthdayChange(e.target.value)}
                   />
                 </div>
+                <AnimatePresence>
+                  {birthdayMessage && (
+                    <motion.p
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="text-sm text-accent-foreground mt-2 bg-accent/20 p-2 rounded-md"
+                    >
+                      {birthdayMessage}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
           </motion.div>
@@ -199,7 +299,9 @@ export default function OnboardingPage() {
       case 3:
         return (
           <motion.div {...motionProps} key={3}>
-            <h2 className="text-2xl font-bold mb-6 font-headline">What are your health goals?</h2>
+            <h2 className="text-2xl font-bold mb-6 font-headline">
+              What are your health goals?
+            </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
               {HEALTH_GOALS.map((goal) => (
                 <div key={goal} className="flex items-center space-x-2">
@@ -209,11 +311,15 @@ export default function OnboardingPage() {
                     onCheckedChange={(checked) => {
                       const newGoals = checked
                         ? [...onboardingData.healthGoals, goal]
-                        : onboardingData.healthGoals.filter((g) => g !== goal);
+                        : onboardingData.healthGoals.filter(
+                            (g) => g !== goal
+                          );
                       updateData({ healthGoals: newGoals });
                     }}
                   />
-                  <Label htmlFor={goal} className="cursor-pointer">{goal}</Label>
+                  <Label htmlFor={goal} className="cursor-pointer">
+                    {goal}
+                  </Label>
                 </div>
               ))}
             </div>
@@ -222,31 +328,45 @@ export default function OnboardingPage() {
       case 4:
         return (
           <motion.div {...motionProps} key={4}>
-            <h2 className="text-2xl font-bold mb-6 font-headline">List your medications</h2>
+            <h2 className="text-2xl font-bold mb-6 font-headline">
+              List your medications
+            </h2>
             <p className="text-foreground/80 mb-4 max-w-xl mx-auto">
-              Enter any medications or supplements you're taking. Please include dosage if you can. (e.g., "Aspirin 81mg daily", "Vitamin D 2000 IU")
+              Enter any medications or supplements you're taking. Please include
+              dosage if you can. (e.g., "Aspirin 81mg daily", "Vitamin D 2000
+              IU")
             </p>
             {clarifiedMeds ? (
               <div className="space-y-4 text-left max-w-lg mx-auto">
-                <h3 className="text-lg font-semibold">Please clarify your medications:</h3>
+                <h3 className="text-lg font-semibold">
+                  Please clarify your medications:
+                </h3>
                 {clarifiedMeds.medications.map((med, index) => (
                   <Card key={index}>
                     <CardContent className="pt-6">
                       <p className="font-medium">{med.name}</p>
-                      <p className="text-sm text-muted-foreground">{med.dosage}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {med.dosage}
+                      </p>
                       {med.notes && (
-                        <p className="mt-2 text-sm text-destructive bg-destructive/10 p-2 rounded-md">{med.notes}</p>
+                        <p className="mt-2 text-sm text-destructive bg-destructive/10 p-2 rounded-md">
+                          {med.notes}
+                        </p>
                       )}
                     </CardContent>
                   </Card>
                 ))}
-                <p className="text-sm text-muted-foreground">Click "Next" to confirm and continue.</p>
+                <p className="text-sm text-muted-foreground">
+                  Click "Next" to confirm and continue.
+                </p>
               </div>
             ) : (
               <Textarea
                 placeholder="List your medications here..."
                 className="min-h-[120px] max-w-lg mx-auto"
-                onChange={(e) => updateData({ medications: [{name: e.target.value, dosage: ''}] })}
+                onChange={(e) =>
+                  updateData({ medications: [{ name: e.target.value, dosage: "" }] })
+                }
               />
             )}
           </motion.div>
@@ -254,8 +374,12 @@ export default function OnboardingPage() {
       case 5:
         return (
           <motion.div {...motionProps} key={5}>
-            <h2 className="text-2xl font-bold mb-6 font-headline">Preferred Data Tracking</h2>
-            <p className="text-foreground/80 mb-4">Based on your goals, we recommend tracking these areas.</p>
+            <h2 className="text-2xl font-bold mb-6 font-headline">
+              Preferred Data Tracking
+            </h2>
+            <p className="text-foreground/80 mb-4">
+              Based on your goals, we recommend tracking these areas.
+            </p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
               {onboardingData.recommendedTracking.map((type) => (
                 <div key={type} className="flex items-center space-x-2">
@@ -265,11 +389,15 @@ export default function OnboardingPage() {
                     onCheckedChange={(checked) => {
                       const newTracking = checked
                         ? [...onboardingData.preferredTracking, type]
-                        : onboardingData.preferredTracking.filter((t) => t !== type);
+                        : onboardingData.preferredTracking.filter(
+                            (t) => t !== type
+                          );
                       updateData({ preferredTracking: newTracking });
                     }}
                   />
-                  <Label htmlFor={type} className="cursor-pointer">{type}</Label>
+                  <Label htmlFor={type} className="cursor-pointer">
+                    {type}
+                  </Label>
                 </div>
               ))}
             </div>
@@ -277,18 +405,24 @@ export default function OnboardingPage() {
         );
       case 6:
         const focusOptions = [
-          { value: 'physical', label: 'Physical', icon: Zap },
-          { value: 'mental', label: 'Mental', icon: Brain },
-          { value: 'emotional', label: 'Emotional', icon: Smile },
+          { value: "physical", label: "Physical", icon: Zap },
+          { value: "mental", label: "Mental", icon: Brain },
+          { value: "emotional", label: "Emotional", icon: Smile },
         ] as const;
         return (
           <motion.div {...motionProps} key={6}>
-            <h2 className="text-2xl font-bold mb-6 font-headline">Select a Wellness Focus</h2>
+            <h2 className="text-2xl font-bold mb-6 font-headline">
+              Select a Wellness Focus
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
-              {focusOptions.map(option => (
-                <Card 
+              {focusOptions.map((option) => (
+                <Card
                   key={option.value}
-                  className={`cursor-pointer transition-all ${onboardingData.wellnessFocus === option.value ? 'ring-2 ring-primary border-primary' : 'hover:border-accent'}`}
+                  className={`cursor-pointer transition-all ${
+                    onboardingData.wellnessFocus === option.value
+                      ? "ring-2 ring-primary border-primary"
+                      : "hover:border-accent"
+                  }`}
                   onClick={() => updateData({ wellnessFocus: option.value })}
                 >
                   <CardHeader className="flex flex-col items-center justify-center text-center">
@@ -302,21 +436,29 @@ export default function OnboardingPage() {
         );
       case 7:
         return (
-          <motion.div {...motionProps} key={7} className="flex flex-col items-center justify-center">
-             <div className="relative mb-8">
-                <div className="absolute -inset-4 animate-pulse">
-                    <div className="w-full h-full max-w-sm mx-auto lg:mx-0 opacity-30 blur-2xl bg-gradient-to-r from-yellow-400 via-green-300 to-blue-400"></div>
-                </div>
-                <Logo className="w-24 h-24 text-foreground relative animate-pulse" />
+          <motion.div
+            {...motionProps}
+            key={7}
+            className="flex flex-col items-center justify-center"
+          >
+            <div className="relative mb-8">
+              <div className="absolute -inset-4 animate-pulse">
+                <div className="w-full h-full max-w-sm mx-auto lg:mx-0 opacity-30 blur-2xl bg-gradient-to-r from-yellow-400 via-green-300 to-blue-400"></div>
+              </div>
+              <Logo className="w-24 h-24 text-foreground relative animate-pulse" />
             </div>
-            <h2 className="text-2xl font-bold mb-4 font-headline">Crafting your Gemini Gem...</h2>
-            <p className="text-foreground/80">Personalizing your wellness advice.</p>
+            <h2 className="text-2xl font-bold mb-4 font-headline">
+              Crafting your Gemini Gem...
+            </h2>
+            <p className="text-foreground/80">
+              Personalizing your wellness advice.
+            </p>
           </motion.div>
         );
       default:
         return null;
     }
-  }, [step, onboardingData, clarifiedMeds, toast]);
+  }, [step, onboardingData, clarifiedMeds, toast, birthdayMessage]);
 
   const handleNextClick = () => {
     if (isPending) return;
@@ -328,29 +470,44 @@ export default function OnboardingPage() {
     } else if (step === 6) {
       setStep(7);
       handleGenerateGem();
-    }
-    else {
+    } else {
       goNext();
     }
   };
 
   return (
     <div className="container py-8 md:py-16">
+      {showConfetti && (
+        <Confetti
+          width={windowSize.width}
+          height={windowSize.height}
+          recycle={false}
+        />
+      )}
       <div className="max-w-4xl mx-auto">
         <Progress value={(step / totalSteps) * 100} className="mb-8" />
         <div className="text-center min-h-[350px] flex flex-col justify-center">
-            <AnimatePresence mode="wait">
-                {CurrentStep}
-            </AnimatePresence>
+          <AnimatePresence mode="wait">{CurrentStep}</AnimatePresence>
         </div>
-        
+
         {step < totalSteps && (
           <div className="flex justify-between items-center mt-8">
-            <Button variant="ghost" onClick={goBack} disabled={step === 1 || isPending}>
+            <Button
+              variant="ghost"
+              onClick={goBack}
+              disabled={step === 1 || isPending}
+            >
               <ArrowLeft className="mr-2 h-4 w-4" /> Back
             </Button>
             <Button onClick={handleNextClick} disabled={isPending}>
-              {isPending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/> Processing...</> : 'Next'} <ArrowRight className="ml-2 h-4 w-4" />
+              {isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...
+                </>
+              ) : (
+                "Next"
+              )}{" "}
+              <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         )}
