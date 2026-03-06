@@ -19,7 +19,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Cake,
-  HeartPulse,
   MapPin,
   Pill,
   Sparkles,
@@ -30,6 +29,7 @@ import {
   Smile,
   Zap,
   User,
+  X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -199,6 +199,19 @@ export default function OnboardingPage() {
     const newMeds = [...medicationClarificationEdits];
     newMeds[index] = { ...newMeds[index], [field]: value };
     setMedicationClarificationEdits(newMeds);
+  };
+  
+  const handleDeleteClarifiedMed = (indexToDelete: number) => {
+    setMedicationClarificationEdits(prev => prev.filter((_, i) => i !== indexToDelete));
+    setClarifiedMeds(prev => {
+      if (!prev) {
+        return null;
+      }
+      return {
+        ...prev,
+        medications: prev.medications.filter((_, i) => i !== indexToDelete)
+      };
+    });
   };
 
   const handleMedicationNext = () => {
@@ -421,12 +434,21 @@ export default function OnboardingPage() {
                   in the missing details.
                 </p>
                 {medicationClarificationEdits.map((med, index) => {
-                  const note = clarifiedMeds.medications[index].notes;
+                  const note = clarifiedMeds.medications[index]?.notes;
                   const isDosageNote = !!note?.toLowerCase().includes("dosage");
                   const isNameNote = !!note && !isDosageNote;
 
                   return (
-                    <Card key={index}>
+                    <Card key={index} className="relative group">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute top-2 right-2 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                        onClick={() => handleDeleteClarifiedMed(index)}
+                        aria-label="Delete medication"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
                       <CardContent className="pt-6 space-y-4">
                         <div>
                           <Label htmlFor={`med-name-${index}`}>
