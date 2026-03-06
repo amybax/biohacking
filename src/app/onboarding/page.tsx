@@ -444,11 +444,11 @@ export default function OnboardingPage() {
                             }
                             className={cn(
                               "mt-1",
-                              isNameNote && "ring-1 ring-primary"
+                              isNameNote && "ring-1 ring-destructive"
                             )}
                           />
                           {isNameNote && (
-                            <p className="text-sm text-muted-foreground mt-1">
+                            <p className="text-sm text-destructive mt-1">
                               {note}
                             </p>
                           )}
@@ -468,11 +468,11 @@ export default function OnboardingPage() {
                             }
                             className={cn(
                               "mt-1",
-                              isDosageNote && "ring-1 ring-primary"
+                              isDosageNote && "ring-1 ring-destructive"
                             )}
                           />
                           {isDosageNote && (
-                            <p className="text-sm text-muted-foreground mt-1">
+                            <p className="text-sm text-destructive mt-1">
                               {note}
                             </p>
                           )}
