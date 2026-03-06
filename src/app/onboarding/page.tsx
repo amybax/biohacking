@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import useLocalStorage from "@/hooks/use-local-storage";
 import type { OnboardingState, ClarifiedMeds, StoredGem } from "@/lib/types";
 import { HEALTH_GOALS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 import {
   ArrowLeft,
@@ -336,9 +337,19 @@ export default function OnboardingPage() {
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
               {HEALTH_GOALS.map((goal) => (
-                <div key={goal} className="flex items-center space-x-2">
+                <Label
+                  key={goal}
+                  htmlFor={goal}
+                  className={cn(
+                    "flex h-full cursor-pointer items-center justify-center rounded-lg border-2 p-4 text-center font-medium transition-colors",
+                    onboardingData.healthGoals.includes(goal)
+                      ? "border-accent bg-accent/20"
+                      : "border-border bg-transparent hover:border-accent hover:bg-accent/10"
+                  )}
+                >
                   <Checkbox
                     id={goal}
+                    className="sr-only"
                     checked={onboardingData.healthGoals.includes(goal)}
                     onCheckedChange={(checked) => {
                       const newGoals = checked
@@ -349,10 +360,8 @@ export default function OnboardingPage() {
                       updateData({ healthGoals: newGoals });
                     }}
                   />
-                  <Label htmlFor={goal} className="cursor-pointer">
-                    {goal}
-                  </Label>
-                </div>
+                  {goal}
+                </Label>
               ))}
             </div>
           </motion.div>
@@ -514,6 +523,7 @@ export default function OnboardingPage() {
           width={windowSize.width}
           height={windowSize.height}
           recycle={false}
+          numberOfPieces={50}
           confettiSource={confettiSource ?? undefined}
         />
       )}

@@ -1,11 +1,10 @@
 export const HEALTH_GOALS = [
   "Sleep Better",
   "Emotional Regulation",
-  "Increase Energy Levels",
-  "Improve Focus",
   "Reduce Stress",
-  "Manage Anxiety",
-  "Enhance Physical Performance",
-  "Improve Diet",
+  "Improve Focus",
+  "Perimenopause / Menopause symptom management",
+  "Be more in control of my health",
+  "Get pregnant",
   "Weight Management",
 ];
