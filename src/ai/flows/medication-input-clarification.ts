@@ -39,9 +39,10 @@ const clarifyMedicationPrompt = ai.definePrompt({
 
 Instructions:
 1. Parse each distinct medication and its associated dosage.
-2. If a medication name or dosage is unclear, ambiguous, or requires more detail (e.g., "some pills" or "take daily" without a specific amount), set the 'notes' field for that specific medication with a clear question or statement indicating what needs clarification.
-3. If all medications and dosages are clearly understood, set 'clarificationNeeded' to false.
-4. If any single medication requires clarification, set 'clarificationNeeded' to true.
+2. Intelligently interpret common dosage shorthands. For example, "x2", "x2 daily", or "x2/day" should be interpreted as "two times a day" or a similar clear dosage. Do not flag these for clarification.
+3. If a medication name or dosage is unclear, ambiguous, or requires more detail (e.g., "some pills" or "take as needed" without a specific amount), set the 'notes' field for that specific medication with a friendly, clear question asking for the missing information. For instance, if dosage is missing, ask "What is the dosage for this medication?".
+4. If all medications and dosages are clearly understood, set 'clarificationNeeded' to false and ensure the 'notes' fields are empty or omitted.
+5. If any single medication requires clarification, set 'clarificationNeeded' to true.
 
 Here is the user's medication input:
 {{{medicationInput}}}`,

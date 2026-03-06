@@ -6,7 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import useLocalStorage from "@/hooks/use-local-storage";
-import type { OnboardingState, ClarifiedMeds, StoredGem } from "@/lib/types";
+import type {
+  OnboardingState,
+  ClarifiedMeds,
+  StoredGem,
+  Medication,
+} from "@/lib/types";
 import { HEALTH_GOALS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -57,11 +62,18 @@ export default function OnboardingPage() {
   const [clarifiedMeds, setClarifiedMeds] = useState<ClarifiedMeds | null>(
     null
   );
+  const [
+    medicationClarificationEdits,
+    setMedicationClarificationEdits,
+  ] = useState<Medication[]>([]);
   const [birthdayMessage, setBirthdayMessage] = useState<string | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
   const cakeIconRef = useRef<SVGSVGElement>(null);
-  const [confettiSource, setConfettiSource] = useState<{x: number, y: number, w: number, h: number} | null>(null);
+  const [
+    confettiSource,
+    setConfettiSource,
+  ] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -169,9 +181,19 @@ export default function OnboardingPage() {
     });
   };
 
+  const handleMedClarificationChange = (
+    index: number,
+    field: "name" | "dosage",
+    value: string
+  ) => {
+    const newMeds = [...medicationClarificationEdits];
+    newMeds[index] = { ...newMeds[index], [field]: value };
+    setMedicationClarificationEdits(newMeds);
+  };
+
   const handleMedicationNext = () => {
-    if (clarifiedMeds && clarifiedMeds.clarificationNeeded) {
-      updateData({ medications: clarifiedMeds.medications });
+    if (clarifiedMeds) {
+      updateData({ medications: medicationClarificationEdits });
       setClarifiedMeds(null);
       goNext();
       return;
@@ -187,6 +209,7 @@ export default function OnboardingPage() {
           });
           if (result.clarificationNeeded) {
             setClarifiedMeds(result);
+            setMedicationClarificationEdits(result.medications);
           } else {
             updateData({ medications: result.medications });
             goNext();
@@ -305,7 +328,10 @@ export default function OnboardingPage() {
                   What's your Birthday?
                 </Label>
                 <div className="flex items-center gap-3 mt-2">
-                  <Cake ref={cakeIconRef} className="text-accent flex-shrink-0" />
+                  <Cake
+                    ref={cakeIconRef}
+                    className="text-accent flex-shrink-0"
+                  />
                   <Input
                     id="birthday"
                     type="date"
@@ -370,7 +396,7 @@ export default function OnboardingPage() {
         return (
           <motion.div {...motionProps} key={4}>
             <h2 className="text-2xl font-bold mb-6 font-headline">
-              List your medications
+              Are you taking any medications?
             </h2>
             <p className="text-foreground/80 mb-4 max-w-xl mx-auto">
               Enter any medications or supplements you're taking. Please include
@@ -382,23 +408,57 @@ export default function OnboardingPage() {
                 <h3 className="text-lg font-semibold">
                   Please clarify your medications:
                 </h3>
-                {clarifiedMeds.medications.map((med, index) => (
+                <p className="text-muted-foreground text-sm">
+                  Our AI assistant needs a little more information. Please fill
+                  in the missing details.
+                </p>
+                {medicationClarificationEdits.map((med, index) => (
                   <Card key={index}>
-                    <CardContent className="pt-6">
-                      <p className="font-medium">{med.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {med.dosage}
-                      </p>
-                      {med.notes && (
-                        <p className="mt-2 text-sm text-destructive bg-destructive/10 p-2 rounded-md">
-                          {med.notes}
+                    <CardContent className="pt-6 space-y-4">
+                      {clarifiedMeds.medications[index].notes && (
+                        <p className="text-sm text-foreground/80 bg-accent/20 p-3 rounded-md border border-accent/30">
+                          {clarifiedMeds.medications[index].notes}
                         </p>
                       )}
+                      <div>
+                        <Label htmlFor={`med-name-${index}`}>
+                          Medication Name
+                        </Label>
+                        <Input
+                          id={`med-name-${index}`}
+                          value={med.name}
+                          onChange={(e) =>
+                            handleMedClarificationChange(
+                              index,
+                              "name",
+                              e.target.value
+                            )
+                          }
+                          className="mt-1"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor={`med-dosage-${index}`}>Dosage</Label>
+                        <Input
+                          id={`med-dosage-${index}`}
+                          value={med.dosage}
+                          placeholder="e.g., 250mg daily"
+                          onChange={(e) =>
+                            handleMedClarificationChange(
+                              index,
+                              "dosage",
+                              e.target.value
+                            )
+                          }
+                          className="mt-1"
+                        />
+                      </div>
                     </CardContent>
                   </Card>
                 ))}
-                <p className="text-sm text-muted-foreground">
-                  Click "Next" to confirm and continue.
+                <p className="text-sm text-muted-foreground pt-2">
+                  Once you've made your changes, click "Next" to confirm and
+                  continue.
                 </p>
               </div>
             ) : (
@@ -406,8 +466,11 @@ export default function OnboardingPage() {
                 placeholder="List your medications here..."
                 className="min-h-[120px] max-w-lg mx-auto"
                 onChange={(e) =>
-                  updateData({ medications: [{ name: e.target.value, dosage: "" }] })
+                  updateData({
+                    medications: [{ name: e.target.value, dosage: "" }],
+                  })
                 }
+                value={onboardingData.medications[0]?.name || ""}
               />
             )}
           </motion.div>
@@ -499,7 +562,14 @@ export default function OnboardingPage() {
       default:
         return null;
     }
-  }, [step, onboardingData, clarifiedMeds, toast, birthdayMessage]);
+  }, [
+    step,
+    onboardingData,
+    clarifiedMeds,
+    toast,
+    birthdayMessage,
+    medicationClarificationEdits,
+  ]);
 
   const handleNextClick = () => {
     if (isPending) return;
