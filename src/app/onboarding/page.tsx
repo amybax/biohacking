@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useMemo } from "react";
+import { useState, useTransition, useMemo, lazy } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -143,8 +143,8 @@ export default function OnboardingPage() {
         return (
           <motion.div {...motionProps} key={1}>
             <h1 className="text-3xl font-bold mb-2 font-headline">Welcome to Aura Ascent</h1>
-            <p className="text-foreground/80 mb-6">Let's begin your personalized wellness journey.</p>
-            <p className="text-foreground/80 mb-6">This short process will help us understand your unique needs to craft a 'Gemini Gem' just for you.</p>
+            <p className="text-foreground/80 mb-6">Let's begin your personalized wellness journey</p>
+            <p className="text-foreground/80 mb-6 max-w-2xl mx-auto">I'm going to ask you a few questions to understand what your wellness goals are to determine what information we will want to track. This will empower you to know your body better and we'll work together to help you achieve your goals.</p>
           </motion.div>
         );
       case 2:
