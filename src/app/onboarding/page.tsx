@@ -23,6 +23,7 @@ import {
   Brain,
   Smile,
   Zap,
+  User,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -43,6 +44,7 @@ export default function OnboardingPage() {
 
   const [step, setStep] = useState(1);
   const [onboardingData, setOnboardingData] = useState<OnboardingState>({
+    name: "",
     location: "",
     birthday: "",
     healthGoals: [],
@@ -267,6 +269,21 @@ export default function OnboardingPage() {
               Let's get to know you a bit better
             </h2>
             <div className="space-y-6 max-w-sm mx-auto text-left">
+              <div>
+                <Label htmlFor="name" className="font-semibold">
+                  What's your name?
+                </Label>
+                <div className="flex items-center gap-3 mt-2">
+                  <User className="text-accent flex-shrink-0" />
+                  <Input
+                    id="name"
+                    type="text"
+                    placeholder="Your name"
+                    value={onboardingData.name}
+                    onChange={(e) => updateData({ name: e.target.value })}
+                  />
+                </div>
+              </div>
               <div>
                 <Label htmlFor="location" className="font-semibold">
                   Where are you in the world?

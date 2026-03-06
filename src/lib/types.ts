@@ -1,6 +1,7 @@
 import type { generateGeminiGem, medicationInputClarification, dataCollectionMethodRecommendation } from './actions';
 
 export type OnboardingState = {
+  name: string;
   location: string;
   birthday: string;
   healthGoals: string[];

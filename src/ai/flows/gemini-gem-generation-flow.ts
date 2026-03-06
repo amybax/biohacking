@@ -12,6 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GeminiGemGenerationInputSchema = z.object({
+  name: z.string().describe("The user's name."),
   location: z.string().describe("The user's geographical location."),
   birthday: z.string().describe("The user's birthdate (e.g., 'YYYY-MM-DD')."),
   healthGoals:
@@ -48,7 +49,7 @@ const GeminiGemGenerationOutputSchema = z.object({
   introduction:
     z.string()
       .describe(
-        "A brief introductory paragraph for the personalized Gemini Gem, setting a positive tone."
+        "A brief introductory paragraph for the personalized Gemini Gem, setting a positive tone. It should address the user by name."
       ),
   advice:
     z.array(z.string())
@@ -82,7 +83,10 @@ const geminiGemGenerationPrompt = ai.definePrompt({
 
 Use ALL of the following user information to craft a truly tailored response. This is not generic advice; it must be specifically adapted to their context.
 
+In the 'introduction', address the user by their name to make it personal.
+
 User Profile:
+- Name: {{{name}}}
 - Location: {{{location}}}
 - Birthday: {{{birthday}}}
 - Primary Wellness Focus: {{{wellnessFocus}}}
@@ -117,7 +121,7 @@ Medication Information (if applicable):
 
 Based on this comprehensive profile, generate a "Gemini Gem" that includes:
 1.  An inspiring 'title' that captures the essence of the gem.
-2.  A welcoming 'introduction' that sets a positive and personalized tone.
+2.  A welcoming 'introduction' that sets a positive and personalized tone, addressing the user by their name.
 3.  A list of 'advice' points that are highly relevant to their health goals and wellness focus. Ensure the advice is practical and easy to understand.
 4.  A list of 'actionablePractices' which are concrete, immediate steps or habits the user can adopt. These should directly support the advice given.
 5.  A brief 'explanation' of how this specific gem was tailored using their provided information, reinforcing its personal nature.
