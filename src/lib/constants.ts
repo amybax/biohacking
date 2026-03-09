@@ -8,3 +8,11 @@ export const HEALTH_GOALS = [
   "Get pregnant",
   "Weight Management",
 ];
+
+export const DATA_TRACKING_OPTIONS = [
+  "Hormonal Data",
+  "Emotional Data",
+  "Physiological Data (sleep, heart rate, and nervous system)",
+  "Metabolic Data (Continuous Glucose Monitor)",
+  "Nutritional Data",
+];

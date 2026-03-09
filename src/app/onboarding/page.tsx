@@ -12,7 +12,7 @@ import type {
   StoredGem,
   Medication,
 } from "@/lib/types";
-import { HEALTH_GOALS } from "@/lib/constants";
+import { HEALTH_GOALS, DATA_TRACKING_OPTIONS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 import {
@@ -39,6 +39,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AnimatePresence, motion } from "framer-motion";
 import Logo from "@/components/Logo";
 import Confetti from "react-confetti";
+import { Badge } from "@/components/ui/badge";
 import {
   generateGeminiGem,
   medicationInputClarification,
@@ -178,7 +179,10 @@ export default function OnboardingPage() {
           const { recommendedTrackingTypes } = await recommendedDataTracking({
             healthGoals: onboardingData.healthGoals,
           });
-          updateData({ recommendedTracking: recommendedTrackingTypes });
+          updateData({ 
+            recommendedTracking: recommendedTrackingTypes, 
+            preferredTracking: recommendedTrackingTypes 
+          });
         } catch (error) {
           toast({
             variant: "destructive",
@@ -186,6 +190,8 @@ export default function OnboardingPage() {
             description: "Could not fetch tracking recommendations.",
           });
         }
+      } else {
+        updateData({ recommendedTracking: [], preferredTracking: [] });
       }
       goNext();
     });
@@ -217,7 +223,6 @@ export default function OnboardingPage() {
   const handleMedicationNext = () => {
     if (clarifiedMeds) {
       updateData({ medications: medicationClarificationEdits });
-      setClarifiedMeds(null);
       goNext();
       return;
     }
@@ -503,10 +508,14 @@ export default function OnboardingPage() {
                     </Card>
                   );
                 })}
-                <p className="text-sm text-muted-foreground pt-2">
-                  Once you've made your changes, click "Next" to confirm and
-                  continue.
-                </p>
+                <div className="flex justify-between items-center pt-2">
+                    <Button variant="link" className="text-sm text-muted-foreground p-0 h-auto" onClick={() => setClarifiedMeds(null)}>
+                        Want to start over?
+                    </Button>
+                    <p className="text-sm text-muted-foreground">
+                    Click "Next" to confirm.
+                    </p>
+                </div>
               </div>
             ) : (
               <Textarea
@@ -524,35 +533,52 @@ export default function OnboardingPage() {
         );
       case 5:
         return (
-          <motion.div {...motionProps} key={5}>
-            <h2 className="text-2xl font-bold mb-6 font-headline">
-              Preferred Data Tracking
-            </h2>
-            <p className="text-foreground/80 mb-4">
-              Based on your goals, we recommend tracking these areas.
-            </p>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
-              {onboardingData.recommendedTracking.map((type) => (
-                <div key={type} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={type}
-                    checked={onboardingData.preferredTracking.includes(type)}
-                    onCheckedChange={(checked) => {
-                      const newTracking = checked
-                        ? [...onboardingData.preferredTracking, type]
-                        : onboardingData.preferredTracking.filter(
-                            (t) => t !== type
-                          );
-                      updateData({ preferredTracking: newTracking });
-                    }}
-                  />
-                  <Label htmlFor={type} className="cursor-pointer">
-                    {type}
-                  </Label>
-                </div>
-              ))}
-            </div>
-          </motion.div>
+            <motion.div {...motionProps} key={5}>
+              <h2 className="text-2xl font-bold mb-6 font-headline">
+                What data do you want to track?
+              </h2>
+              <p className="text-foreground/80 mb-8 max-w-2xl mx-auto">
+                Select the types of data you are interested in tracking. We've pre-selected some recommendations based on your goals.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+                {DATA_TRACKING_OPTIONS.map((type) => {
+                  const isRecommended = onboardingData.recommendedTracking.includes(type);
+                  const isSelected = onboardingData.preferredTracking.includes(type);
+                  return (
+                    <Label
+                      key={type}
+                      htmlFor={type}
+                      className={cn(
+                        "flex h-full cursor-pointer flex-col items-start rounded-lg border-2 p-4 font-medium transition-colors",
+                        isSelected
+                          ? "border-accent bg-accent/20"
+                          : "border-border bg-transparent hover:border-accent hover:bg-accent/10"
+                      )}
+                    >
+                      <div className="flex w-full items-center justify-between">
+                        <span className="flex-1 pr-4">{type}</span>
+                        <Checkbox
+                          id={type}
+                          className="shrink-0"
+                          checked={isSelected}
+                          onCheckedChange={(checked) => {
+                            const newTracking = checked
+                              ? [...onboardingData.preferredTracking, type]
+                              : onboardingData.preferredTracking.filter(
+                                  (t) => t !== type
+                                );
+                            updateData({ preferredTracking: newTracking });
+                          }}
+                        />
+                      </div>
+                      {isRecommended && (
+                        <Badge variant="secondary" className="mt-2 font-normal">Recommended</Badge>
+                      )}
+                    </Label>
+                  );
+                })}
+              </div>
+            </motion.div>
         );
       case 6:
         const focusOptions = [
