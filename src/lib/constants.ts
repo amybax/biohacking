@@ -52,7 +52,7 @@ export const DATA_COLLECTION_PRODUCTS: {
       url: "https://www.inito.com/",
       price: "$119",
       notes: "Test Strips ~$49/15 pack",
-      imageUrl: "https://picsum.photos/seed/inito-product/200/200",
+      imageUrl: "https://storage.googleapis.com/project-spark-b9049.appspot.com/static/templates/e2e-20/cd38c92a-3507-4277-a8d0-9993375811c7.png",
       imageHint: "fertility monitor",
     },
   ],
