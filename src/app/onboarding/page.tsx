@@ -27,13 +27,11 @@ import {
   Loader2,
   User,
   X,
-  Info,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { AnimatePresence, motion } from "framer-motion";
 import Logo from "@/components/Logo";
 import Confetti from "react-confetti";
@@ -43,8 +41,8 @@ import {
   medicationInputClarification,
   recommendedDataTracking,
 } from "@/lib/actions";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import Image from "next/image";
+import { Label } from "@/components/ui/label";
 
 const totalSteps = 7;
 
@@ -580,8 +578,7 @@ export default function OnboardingPage() {
               Select Your Data Collection Tools
             </h2>
             <p className="text-foreground/80 mb-8 max-w-2xl mx-auto">
-              Choose one tool for each data type you've selected. Click the
-              info icon to learn more.
+              Choose one tool for each data type you've selected. Use the buttons to select a tool or learn more.
             </p>
             <div className="space-y-8 max-w-5xl mx-auto text-left">
               {onboardingData.preferredTracking.map((trackingType) => (
@@ -589,41 +586,23 @@ export default function OnboardingPage() {
                   <h3 className="text-xl font-semibold mb-4">
                     {trackingType}
                   </h3>
-                  <RadioGroup
-                    value={onboardingData.selectedProducts[trackingType]}
-                    onValueChange={(value) => {
-                      updateData({
-                        selectedProducts: {
-                          ...onboardingData.selectedProducts,
-                          [trackingType]: value,
-                        },
-                      });
-                    }}
+                  <div
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
                   >
                     {(DATA_COLLECTION_PRODUCTS[trackingType] || []).map(
-                      (product) => (
-                        <Label
-                          key={product.name}
-                          htmlFor={`${trackingType}-${product.name}`}
-                          className="cursor-pointer"
-                        >
-                          <RadioGroupItem
-                            value={product.name}
-                            id={`${trackingType}-${product.name}`}
-                            className="sr-only"
-                          />
+                      (product) => {
+                        const isSelected = onboardingData.selectedProducts[trackingType] === product.name;
+                        return (
                           <Card
+                            key={product.name}
                             className={cn(
-                              "h-full transition-all hover:border-accent",
-                              onboardingData.selectedProducts[
-                                trackingType
-                              ] === product.name
+                              "flex flex-col h-full transition-all",
+                              isSelected
                                 ? "border-accent ring-2 ring-accent"
                                 : "border-border"
                             )}
                           >
-                            <CardHeader className="relative p-4">
+                            <CardHeader className="p-4">
                                 <div className="text-center">
                                     <CardTitle className="text-lg">{product.name}</CardTitle>
                                     {product.tags && product.tags.length > 0 && (
@@ -634,16 +613,6 @@ export default function OnboardingPage() {
                                     </div>
                                     )}
                                 </div>
-                                <a
-                                    href={product.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-muted-foreground hover:text-accent-foreground z-10 absolute top-4 right-4"
-                                    onClick={(e) => e.stopPropagation()}
-                                    aria-label={`Learn more about ${product.name}`}
-                                >
-                                    <Info className="h-5 w-5" />
-                                </a>
                             </CardHeader>
                             <CardContent className="flex flex-col items-center gap-4 pt-0 p-4">
                               <div className="relative w-32 h-32">
@@ -670,11 +639,29 @@ export default function OnboardingPage() {
                                 )}
                               </div>
                             </CardContent>
+                            <CardFooter className="grid grid-cols-2 gap-2 p-4 mt-auto">
+                                <Button asChild variant="outline">
+                                    <a href={product.url} target="_blank" rel="noopener noreferrer">Learn more</a>
+                                </Button>
+                                <Button
+                                    onClick={() => {
+                                      updateData({
+                                        selectedProducts: {
+                                          ...onboardingData.selectedProducts,
+                                          [trackingType]: product.name,
+                                        },
+                                      });
+                                    }}
+                                    variant={isSelected ? 'secondary' : 'default'}
+                                >
+                                    {isSelected ? 'Selected' : 'Select'}
+                                </Button>
+                            </CardFooter>
                           </Card>
-                        </Label>
-                      )
+                        )
+                      }
                     )}
-                  </RadioGroup>
+                  </div>
                 </div>
               ))}
             </div>
