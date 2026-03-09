@@ -34,32 +34,25 @@ const recommendDataTrackingPrompt = ai.definePrompt({
   name: 'recommendDataTrackingPrompt',
   input: {schema: RecommendedDataTrackingInputSchema},
   output: {schema: RecommendedDataTrackingOutputSchema},
-  prompt: `You are an expert wellness coach specializing in data-driven health management. Your task is to analyze a user's health goals and recommend relevant data tracking types from a predefined list.
+  prompt: `You are an AI assistant that provides data tracking recommendations based on health goals. Your task is to analyze a user's health goals and recommend relevant data tracking types. You must follow these rules exactly.
 
-Here are the user's health goals:
+1. The user's health goals are provided under "User Health Goals".
+2. You must use the following strict mapping to determine recommendations. Do not add any recommendations not listed here.
+- If a goal is "Sleep Better", you must recommend ["Physiological Data"].
+- If a goal is "Emotional Regulation", you must recommend ["Emotional Data", "Hormonal Data"].
+- If a goal is "Reduce Stress", you must recommend ["Physiological Data", "Hormonal Data"].
+- If a goal is "Improve Focus", you must recommend ["Physiological Data", "Hormonal Data"].
+- If a goal is "Perimenopause / Menopause symptom management", you must recommend ["Hormonal Data", "Physiological Data", "Emotional Data"].
+- If a goal is "Be more in control of my health", you must recommend ["Physiological Data", "Hormonal Data"].
+- If a goal is "Get pregnant", you must recommend ["Hormonal Data"].
+- If a goal is "Weight Management", you must recommend ["Hormonal Data", "Metabolic Data", "Nutritional Data"].
+3. Combine all recommendations for all user goals.
+4. Remove any duplicates from the final list.
+5. Return a JSON object with a 'recommendedTrackingTypes' field, which is an array of the final recommended tracking types.
+
+User Health Goals:
 {{#each healthGoals}}- {{{this}}}
-{{/each}}
-
-Here is the list of available data tracking types:
-- Hormonal Data
-- Emotional Data
-- Physiological Data (sleep, heart rate, and nervous system)
-- Metabolic Data (Continuous Glucose Monitor)
-- Nutritional Data
-
-Based on the user's goals, provide a list of recommended data tracking types. Use the following logic for recommendations:
-- If goal is "Sleep Better": recommend ["Physiological Data"].
-- If goal is "Emotional Regulation": recommend ["Emotional Data", "Hormonal Data"].
-- If goal is "Reduce Stress": recommend ["Physiological Data", "Hormonal Data"].
-- If goal is "Improve Focus": recommend ["Physiological Data", "Hormonal Data"].
-- If goal is "Perimenopause / Menopause symptom management": recommend ["Hormonal Data", "Physiological Data", "Emotional Data"].
-- If goal is "Be more in control of my health": recommend ["Physiological Data", "Hormonal Data"].
-- If goal is "Get pregnant": recommend ["Hormonal Data"].
-- If goal is "Weight Management": recommend ["Hormonal Data", "Metabolic Data", "Nutritional Data"].
-
-Combine the recommendations if the user has multiple goals, but do not include duplicate tracking types.
-
-Respond with a JSON object containing a single field, 'recommendedTrackingTypes', which is an array of strings with the names of the recommended tracking types from the provided list.`,
+{{/each}}`,
 });
 
 const recommendedDataTrackingFlow = ai.defineFlow(
