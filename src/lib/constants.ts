@@ -12,7 +12,7 @@ export const HEALTH_GOALS = [
 export const DATA_TRACKING_OPTIONS = [
   "Hormonal Data",
   "Emotional Data",
-  "Physiological Data (sleep, heart rate, and nervous system)",
+  "Physiological Data",
   "Metabolic Data (Continuous Glucose Monitor)",
   "Nutritional Data",
 ];
@@ -82,7 +82,7 @@ export const DATA_COLLECTION_PRODUCTS: {
       imageHint: "mood tracker",
     },
   ],
-  "Physiological Data (sleep, heart rate, and nervous system)": [
+  "Physiological Data": [
     {
       name: "Google Pixel Watch",
       url: "https://store.google.com/product/pixel_watch_2",
