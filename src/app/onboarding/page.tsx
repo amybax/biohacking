@@ -547,32 +547,24 @@ export default function OnboardingPage() {
                   return (
                     <Label
                       key={type}
-                      htmlFor={type}
                       className={cn(
-                        "flex h-full cursor-pointer flex-col items-start rounded-lg border-2 p-4 font-medium transition-colors",
+                        "flex h-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 p-4 text-center font-medium transition-colors",
                         isSelected
                           ? "border-accent bg-accent/20"
                           : "border-border bg-transparent hover:border-accent hover:bg-accent/10"
                       )}
+                      onClick={() => {
+                          const newTracking = isSelected
+                            ? onboardingData.preferredTracking.filter(
+                                (t) => t !== type
+                              )
+                            : [...onboardingData.preferredTracking, type];
+                          updateData({ preferredTracking: newTracking });
+                        }}
                     >
-                      <div className="flex w-full items-center justify-between">
-                        <span className="flex-1 pr-4">{type}</span>
-                        <Checkbox
-                          id={type}
-                          className="shrink-0"
-                          checked={isSelected}
-                          onCheckedChange={(checked) => {
-                            const newTracking = checked
-                              ? [...onboardingData.preferredTracking, type]
-                              : onboardingData.preferredTracking.filter(
-                                  (t) => t !== type
-                                );
-                            updateData({ preferredTracking: newTracking });
-                          }}
-                        />
-                      </div>
+                      <span>{type}</span>
                       {isRecommended && (
-                        <Badge variant="secondary" className="mt-2 font-normal">Recommended</Badge>
+                        <Badge variant="secondary" className="font-normal">Recommended</Badge>
                       )}
                     </Label>
                   );
