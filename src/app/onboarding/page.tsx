@@ -623,63 +623,48 @@ export default function OnboardingPage() {
                                 : "border-border"
                             )}
                           >
-                            <CardHeader className="flex-row items-start gap-4 space-y-0">
-                              <div className="relative w-20 h-20 flex-shrink-0">
+                            <CardHeader className="relative p-4">
+                                <div className="text-center">
+                                    <CardTitle className="text-lg">{product.name}</CardTitle>
+                                    {product.tags && product.tags.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 justify-center pt-1">
+                                        {product.tags.map((tag) => (
+                                        <Badge key={tag} variant="secondary">{tag}</Badge>
+                                        ))}
+                                    </div>
+                                    )}
+                                </div>
+                                <a
+                                    href={product.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-muted-foreground hover:text-accent-foreground z-10 absolute top-4 right-4"
+                                    onClick={(e) => e.stopPropagation()}
+                                    aria-label={`Learn more about ${product.name}`}
+                                >
+                                    <Info className="h-5 w-5" />
+                                </a>
+                            </CardHeader>
+                            <CardContent className="flex flex-col items-center gap-4 pt-0 p-4">
+                              <div className="relative w-32 h-32">
                                 <Image
                                   src={product.imageUrl}
                                   alt={product.name}
-                                  fill
-                                  sizes="80px"
-                                  className="object-cover rounded-md"
+                                  width={128}
+                                  height={128}
+                                  className="object-contain rounded-md"
                                   data-ai-hint={product.imageHint}
                                 />
                               </div>
-                              <div className="flex-grow space-y-1">
-                                <CardTitle className="text-lg">
-                                  {product.name}
-                                </CardTitle>
-                                {product.tags &&
-                                  product.tags.length > 0 && (
-                                    <div className="flex flex-wrap gap-1">
-                                      {product.tags.map((tag) => (
-                                        <Badge key={tag} variant="secondary">
-                                          {tag}
-                                        </Badge>
-                                      ))}
-                                    </div>
-                                  )}
-                              </div>
-                              <a
-                                href={product.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-muted-foreground hover:text-accent-foreground z-10"
-                                onClick={(e) => e.stopPropagation()}
-                                aria-label={`Learn more about ${product.name}`}
-                              >
-                                <Info className="h-5 w-5" />
-                              </a>
-                            </CardHeader>
-                            <CardContent>
-                              <div className="text-sm space-y-2">
+                              <div className="space-y-1 text-center">
                                 {product.price && (
-                                  <p>
-                                    <span className="font-semibold">
-                                      Price:
-                                    </span>{" "}
-                                    {product.price}
-                                  </p>
+                                  <p className="text-lg font-semibold">{product.price}</p>
                                 )}
                                 {product.monthlyCost && (
-                                  <p>
-                                    <span className="font-semibold">
-                                      Subscription:
-                                    </span>{" "}
-                                    {product.monthlyCost}
-                                  </p>
+                                  <p className="text-base">{product.monthlyCost}</p>
                                 )}
                                 {product.notes && (
-                                  <p className="text-xs text-muted-foreground">
+                                  <p className="text-xs text-muted-foreground mt-2">
                                     {product.notes}
                                   </p>
                                 )}
