@@ -221,7 +221,8 @@ export default function OnboardingPage() {
 
   const handleMedicationNext = () => {
     if (clarifiedMeds) {
-      updateData({ medications: medicationClarificationEdits });
+      const finalMeds = medicationClarificationEdits.filter(med => med.name.trim() !== '' && med.dosage.trim() !== '');
+      updateData({ medications: finalMeds });
       goNext();
       return;
     }
@@ -544,7 +545,7 @@ export default function OnboardingPage() {
                   const isRecommended = onboardingData.recommendedTracking.includes(type);
                   const isSelected = onboardingData.preferredTracking.includes(type);
                   return (
-                    <Label
+                    <div
                       key={type}
                       className={cn(
                         "flex h-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 p-4 text-center font-medium transition-colors",
@@ -561,11 +562,11 @@ export default function OnboardingPage() {
                           updateData({ preferredTracking: newTracking });
                         }}
                     >
-                      <span>{type}</span>
+                      <span className="text-lg font-semibold">{type.replace(" (Continuous Glucose Monitor)", "")}</span>
                       {isRecommended && (
                         <Badge variant="secondary" className="font-normal">Recommended</Badge>
                       )}
-                    </Label>
+                    </div>
                   );
                 })}
               </div>
@@ -596,48 +597,45 @@ export default function OnboardingPage() {
                           <Card
                             key={product.name}
                             className={cn(
-                              "flex flex-col h-full transition-all",
+                              "flex flex-col h-full transition-all overflow-hidden",
                               isSelected
                                 ? "border-accent ring-2 ring-accent"
                                 : "border-border"
                             )}
                           >
-                            <CardHeader className="p-4">
-                                <div className="text-center">
-                                    <CardTitle className="text-lg">{product.name}</CardTitle>
-                                    {product.tags && product.tags.length > 0 && (
-                                    <div className="flex flex-wrap gap-1 justify-center pt-1">
-                                        {product.tags.map((tag) => (
-                                        <Badge key={tag} variant="secondary">{tag}</Badge>
-                                        ))}
-                                    </div>
-                                    )}
+                             <div className="relative w-full aspect-video bg-muted/20">
+                              <Image
+                                src={product.imageUrl}
+                                alt={product.name}
+                                fill
+                                className="object-contain p-4"
+                                data-ai-hint={product.imageHint}
+                              />
+                            </div>
+                            <CardHeader className="p-4 pb-2 text-center">
+                              <CardTitle className="text-lg">{product.name}</CardTitle>
+                              {product.tags && product.tags.length > 0 && (
+                                <div className="flex flex-wrap gap-1 justify-center pt-1">
+                                  {product.tags.map((tag) => (
+                                    <Badge key={tag} variant="secondary">{tag}</Badge>
+                                  ))}
                                 </div>
+                              )}
                             </CardHeader>
-                            <CardContent className="flex flex-col items-center gap-4 pt-0 p-4">
-                              <div className="relative w-32 h-32">
-                                <Image
-                                  src={product.imageUrl}
-                                  alt={product.name}
-                                  width={128}
-                                  height={128}
-                                  className="object-contain rounded-md"
-                                  data-ai-hint={product.imageHint}
-                                />
-                              </div>
-                              <div className="space-y-1 text-center">
-                                {product.price && (
-                                  <p className="text-lg font-semibold">{product.price}</p>
-                                )}
-                                {product.monthlyCost && (
-                                  <p className="text-base">{product.monthlyCost}</p>
-                                )}
+                            <CardContent className="p-4 pt-0 text-center flex-grow">
+                                <div className="space-y-1">
+                                  {product.price && (
+                                    <p className="text-xl font-semibold">{product.price}</p>
+                                  )}
+                                  {product.monthlyCost && (
+                                    <p className="text-base">{product.monthlyCost}</p>
+                                  )}
+                                </div>
                                 {product.notes && (
                                   <p className="text-xs text-muted-foreground mt-2">
                                     {product.notes}
                                   </p>
                                 )}
-                              </div>
                             </CardContent>
                             <CardFooter className="grid grid-cols-2 gap-2 p-4 mt-auto">
                                 <Button asChild variant="outline">
