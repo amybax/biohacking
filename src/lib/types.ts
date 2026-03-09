@@ -9,6 +9,7 @@ export type OnboardingState = {
   recommendedTracking: string[];
   preferredTracking: string[];
   wellnessFocus: 'physical' | 'mental' | 'emotional' | '';
+  selectedProducts: { [key: string]: string };
 };
 
 export type Medication = {

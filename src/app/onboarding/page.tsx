@@ -12,7 +12,7 @@ import type {
   StoredGem,
   Medication,
 } from "@/lib/types";
-import { HEALTH_GOALS, DATA_TRACKING_OPTIONS } from "@/lib/constants";
+import { HEALTH_GOALS, DATA_TRACKING_OPTIONS, DATA_COLLECTION_PRODUCTS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 import {
@@ -25,11 +25,9 @@ import {
   Target,
   BarChart,
   Loader2,
-  Brain,
-  Smile,
-  Zap,
   User,
   X,
+  Info,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -45,6 +43,7 @@ import {
   medicationInputClarification,
   recommendedDataTracking,
 } from "@/lib/actions";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const totalSteps = 7;
 
@@ -64,6 +63,7 @@ export default function OnboardingPage() {
     recommendedTracking: [],
     preferredTracking: [],
     wellnessFocus: "",
+    selectedProducts: {},
   });
   const [clarifiedMeds, setClarifiedMeds] = useState<ClarifiedMeds | null>(
     null
@@ -281,7 +281,7 @@ export default function OnboardingPage() {
           description:
             "There was a problem creating your gem. Please try again.",
         });
-        setStep(totalSteps - 1); // Go back to wellness focus step
+        setStep(totalSteps - 1); // Go back to product selection step
       }
     });
   };
@@ -573,32 +573,66 @@ export default function OnboardingPage() {
             </motion.div>
         );
       case 6:
-        const focusOptions = [
-          { value: "physical", label: "Physical", icon: Zap },
-          { value: "mental", label: "Mental", icon: Brain },
-          { value: "emotional", label: "Emotional", icon: Smile },
-        ] as const;
         return (
           <motion.div {...motionProps} key={6}>
             <h2 className="text-2xl font-bold mb-6 font-headline">
-              Select a Wellness Focus
+              Select Your Data Collection Tools
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
-              {focusOptions.map((option) => (
-                <Card
-                  key={option.value}
-                  className={`cursor-pointer transition-all ${
-                    onboardingData.wellnessFocus === option.value
-                      ? "ring-2 ring-primary border-primary"
-                      : "hover:border-accent"
-                  }`}
-                  onClick={() => updateData({ wellnessFocus: option.value })}
-                >
-                  <CardHeader className="flex flex-col items-center justify-center text-center">
-                    <option.icon className="w-10 h-10 mb-2 text-accent" />
-                    <CardTitle>{option.label}</CardTitle>
-                  </CardHeader>
-                </Card>
+            <p className="text-foreground/80 mb-8 max-w-2xl mx-auto">
+              Choose one tool for each data type you've selected. Click the info icon to learn more.
+            </p>
+            <div className="space-y-8 max-w-4xl mx-auto text-left">
+              {onboardingData.preferredTracking.map((trackingType) => (
+                <div key={trackingType}>
+                  <h3 className="text-xl font-semibold mb-4">{trackingType}</h3>
+                  <RadioGroup
+                    value={onboardingData.selectedProducts[trackingType]}
+                    onValueChange={(value) => {
+                      updateData({
+                        selectedProducts: {
+                          ...onboardingData.selectedProducts,
+                          [trackingType]: value,
+                        },
+                      });
+                    }}
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+                  >
+                    {(DATA_COLLECTION_PRODUCTS[trackingType] || []).map((product) => (
+                      <Label
+                        key={product.name}
+                        htmlFor={`${trackingType}-${product.name}`}
+                        className={cn(
+                          "flex flex-col items-center justify-center rounded-lg border-2 p-4 font-medium transition-colors relative cursor-pointer",
+                          onboardingData.selectedProducts[trackingType] === product.name
+                            ? "border-accent bg-accent/20"
+                            : "border-border bg-transparent hover:border-accent hover:bg-accent/10"
+                        )}
+                      >
+                        <RadioGroupItem
+                          value={product.name}
+                          id={`${trackingType}-${product.name}`}
+                          className="sr-only"
+                        />
+                        <div className="text-center space-y-1">
+                          <p className="font-bold">{product.name}</p>
+                          {product.description && (
+                            <p className="text-xs text-muted-foreground">{product.description}</p>
+                          )}
+                        </div>
+                        <a
+                          href={product.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="absolute top-2 right-2 text-muted-foreground hover:text-accent-foreground"
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`Learn more about ${product.name}`}
+                        >
+                          <Info className="h-5 w-5" />
+                        </a>
+                      </Label>
+                    ))}
+                  </RadioGroup>
+                </div>
               ))}
             </div>
           </motion.div>
