@@ -44,6 +44,7 @@ import {
   recommendedDataTracking,
 } from "@/lib/actions";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import Image from "next/image";
 
 const totalSteps = 7;
 
@@ -579,12 +580,15 @@ export default function OnboardingPage() {
               Select Your Data Collection Tools
             </h2>
             <p className="text-foreground/80 mb-8 max-w-2xl mx-auto">
-              Choose one tool for each data type you've selected. Click the info icon to learn more.
+              Choose one tool for each data type you've selected. Click the
+              info icon to learn more.
             </p>
-            <div className="space-y-8 max-w-4xl mx-auto text-left">
+            <div className="space-y-8 max-w-5xl mx-auto text-left">
               {onboardingData.preferredTracking.map((trackingType) => (
                 <div key={trackingType}>
-                  <h3 className="text-xl font-semibold mb-4">{trackingType}</h3>
+                  <h3 className="text-xl font-semibold mb-4">
+                    {trackingType}
+                  </h3>
                   <RadioGroup
                     value={onboardingData.selectedProducts[trackingType]}
                     onValueChange={(value) => {
@@ -597,40 +601,94 @@ export default function OnboardingPage() {
                     }}
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
                   >
-                    {(DATA_COLLECTION_PRODUCTS[trackingType] || []).map((product) => (
-                      <Label
-                        key={product.name}
-                        htmlFor={`${trackingType}-${product.name}`}
-                        className={cn(
-                          "flex flex-col items-center justify-center rounded-lg border-2 p-4 font-medium transition-colors relative cursor-pointer",
-                          onboardingData.selectedProducts[trackingType] === product.name
-                            ? "border-accent bg-accent/20"
-                            : "border-border bg-transparent hover:border-accent hover:bg-accent/10"
-                        )}
-                      >
-                        <RadioGroupItem
-                          value={product.name}
-                          id={`${trackingType}-${product.name}`}
-                          className="sr-only"
-                        />
-                        <div className="text-center space-y-1">
-                          <p className="font-bold">{product.name}</p>
-                          {product.description && (
-                            <p className="text-xs text-muted-foreground">{product.description}</p>
-                          )}
-                        </div>
-                        <a
-                          href={product.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="absolute top-2 right-2 text-muted-foreground hover:text-accent-foreground"
-                          onClick={(e) => e.stopPropagation()}
-                          aria-label={`Learn more about ${product.name}`}
+                    {(DATA_COLLECTION_PRODUCTS[trackingType] || []).map(
+                      (product) => (
+                        <Label
+                          key={product.name}
+                          htmlFor={`${trackingType}-${product.name}`}
+                          className="cursor-pointer"
                         >
-                          <Info className="h-5 w-5" />
-                        </a>
-                      </Label>
-                    ))}
+                          <RadioGroupItem
+                            value={product.name}
+                            id={`${trackingType}-${product.name}`}
+                            className="sr-only"
+                          />
+                          <Card
+                            className={cn(
+                              "h-full transition-all hover:border-accent",
+                              onboardingData.selectedProducts[
+                                trackingType
+                              ] === product.name
+                                ? "border-accent ring-2 ring-accent"
+                                : "border-border"
+                            )}
+                          >
+                            <CardHeader className="flex-row items-start gap-4 space-y-0">
+                              <div className="relative w-20 h-20 flex-shrink-0">
+                                <Image
+                                  src={product.imageUrl}
+                                  alt={product.name}
+                                  fill
+                                  sizes="80px"
+                                  className="object-cover rounded-md"
+                                  data-ai-hint={product.imageHint}
+                                />
+                              </div>
+                              <div className="flex-grow space-y-1">
+                                <CardTitle className="text-lg">
+                                  {product.name}
+                                </CardTitle>
+                                {product.tags &&
+                                  product.tags.length > 0 && (
+                                    <div className="flex flex-wrap gap-1">
+                                      {product.tags.map((tag) => (
+                                        <Badge key={tag} variant="secondary">
+                                          {tag}
+                                        </Badge>
+                                      ))}
+                                    </div>
+                                  )}
+                              </div>
+                              <a
+                                href={product.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-muted-foreground hover:text-accent-foreground z-10"
+                                onClick={(e) => e.stopPropagation()}
+                                aria-label={`Learn more about ${product.name}`}
+                              >
+                                <Info className="h-5 w-5" />
+                              </a>
+                            </CardHeader>
+                            <CardContent>
+                              <div className="text-sm space-y-2">
+                                {product.price && (
+                                  <p>
+                                    <span className="font-semibold">
+                                      Price:
+                                    </span>{" "}
+                                    {product.price}
+                                  </p>
+                                )}
+                                {product.monthlyCost && (
+                                  <p>
+                                    <span className="font-semibold">
+                                      Subscription:
+                                    </span>{" "}
+                                    {product.monthlyCost}
+                                  </p>
+                                )}
+                                {product.notes && (
+                                  <p className="text-xs text-muted-foreground">
+                                    {product.notes}
+                                  </p>
+                                )}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </Label>
+                      )
+                    )}
                   </RadioGroup>
                 </div>
               ))}
