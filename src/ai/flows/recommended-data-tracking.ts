@@ -38,14 +38,14 @@ const recommendDataTrackingPrompt = ai.definePrompt({
 
 1. The user's health goals are provided under "User Health Goals".
 2. You must use the following strict mapping to determine recommendations. Do not add any recommendations not listed here.
-- If a goal is "Sleep Better", you must recommend ["Physiological Data"].
+- If a goal is "Sleep Better", you must recommend ["Physiological Data (sleep, heart rate, and nervous system)"].
 - If a goal is "Emotional Regulation", you must recommend ["Emotional Data", "Hormonal Data"].
-- If a goal is "Reduce Stress", you must recommend ["Physiological Data", "Hormonal Data"].
-- If a goal is "Improve Focus", you must recommend ["Physiological Data", "Hormonal Data"].
-- If a goal is "Perimenopause / Menopause symptom management", you must recommend ["Hormonal Data", "Physiological Data", "Emotional Data"].
-- If a goal is "Be more in control of my health", you must recommend ["Physiological Data", "Hormonal Data"].
+- If a goal is "Reduce Stress", you must recommend ["Physiological Data (sleep, heart rate, and nervous system)", "Hormonal Data"].
+- If a goal is "Improve Focus", you must recommend ["Physiological Data (sleep, heart rate, and nervous system)", "Hormonal Data"].
+- If a goal is "Perimenopause / Menopause symptom management", you must recommend ["Hormonal Data", "Physiological Data (sleep, heart rate, and nervous system)", "Emotional Data"].
+- If a goal is "Be more in control of my health", you must recommend ["Physiological Data (sleep, heart rate, and nervous system)", "Hormonal Data"].
 - If a goal is "Get pregnant", you must recommend ["Hormonal Data"].
-- If a goal is "Weight Management", you must recommend ["Hormonal Data", "Metabolic Data", "Nutritional Data"].
+- If a goal is "Weight Management", you must recommend ["Hormonal Data", "Metabolic Data (Continuous Glucose Monitor)", "Nutritional Data"].
 3. Combine all recommendations for all user goals.
 4. Remove any duplicates from the final list.
 5. Return a JSON object with a 'recommendedTrackingTypes' field, which is an array of the final recommended tracking types.
