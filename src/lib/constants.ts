@@ -121,12 +121,16 @@ export const DATA_COLLECTION_PRODUCTS: {
     {
       name: "Levels",
       url: "https://www.levelshealth.com/",
+      price: "$199 annual fee",
+      monthlyCost: "$199/mo for sensors",
       imageUrl: "/images/levels.png?v=2",
       imageHint: "glucose monitor",
     },
     {
       name: "Nutrisense",
       url: "https://www.nutrisense.io/",
+      price: "$215 - $399",
+      notes: "Varies by commitment; no annual fee",
       imageUrl: "/images/nutrisense.png?v=2",
       imageHint: "cgm",
     },
@@ -135,12 +139,14 @@ export const DATA_COLLECTION_PRODUCTS: {
     {
       name: "Cronometer",
       url: "https://cronometer.com/",
+      monthlyCost: "$10.99/mo or $59.88/yr",
       imageUrl: "/images/cronometer.png?v=2",
       imageHint: "calorie counter",
     },
     {
       name: "MyFitnessPal",
       url: "https://www.myfitnesspal.com/",
+      monthlyCost: "$19.99/mo or $79.99 - $99.99/yr (Premium or Premium+)",
       imageUrl: "/images/myfitnesspal.png?v=2",
       imageHint: "nutrition app",
     },
