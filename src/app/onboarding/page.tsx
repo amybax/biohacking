@@ -603,18 +603,18 @@ export default function OnboardingPage() {
                                 : "border-border"
                             )}
                           >
-                             <div className="relative w-full aspect-[36/19]">
-                              <Image
-                                src={product.imageUrl}
-                                alt={product.name}
-                                fill
-                                className="object-cover"
-                                data-ai-hint={product.imageHint}
-                              />
-                            </div>
+                            <Image
+                              src={product.imageUrl}
+                              alt={product.name}
+                              width={0}
+                              height={0}
+                              sizes="100vw"
+                              className="w-full h-auto"
+                              data-ai-hint={product.imageHint}
+                            />
                             <CardHeader className="p-4 pb-2 text-center">
-                              <p className="text-lg font-semibold">{product.price}</p>
-                              <CardTitle className="text-base font-medium">{product.name}</CardTitle>
+                              <p className="text-base font-semibold">{product.price}</p>
+                              <CardTitle className="text-lg font-medium">{product.name}</CardTitle>
                               {product.tags && product.tags.length > 0 && (
                                 <div className="flex flex-wrap gap-1 justify-center pt-1">
                                   {product.tags.map((tag) => (
