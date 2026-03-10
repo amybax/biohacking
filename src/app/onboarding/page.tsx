@@ -603,17 +603,17 @@ export default function OnboardingPage() {
                                 : "border-border"
                             )}
                           >
-                             <div className="relative w-full aspect-video bg-muted/20">
+                             <div className="relative w-full aspect-video">
                               <Image
                                 src={product.imageUrl}
                                 alt={product.name}
                                 fill
-                                className="object-contain p-4"
+                                className="object-cover"
                                 data-ai-hint={product.imageHint}
                               />
                             </div>
                             <CardHeader className="p-4 pb-2 text-center">
-                              <CardTitle className="text-lg">{product.name}</CardTitle>
+                              <CardTitle className="text-xl">{product.name}</CardTitle>
                               {product.tags && product.tags.length > 0 && (
                                 <div className="flex flex-wrap gap-1 justify-center pt-1">
                                   {product.tags.map((tag) => (
@@ -625,7 +625,7 @@ export default function OnboardingPage() {
                             <CardContent className="p-4 pt-0 text-center flex-grow">
                                 <div className="space-y-1">
                                   {product.price && (
-                                    <p className="text-xl font-semibold">{product.price}</p>
+                                    <p className="text-lg font-semibold">{product.price}</p>
                                   )}
                                   {product.monthlyCost && (
                                     <p className="text-base">{product.monthlyCost}</p>
