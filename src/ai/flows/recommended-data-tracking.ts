@@ -63,6 +63,9 @@ const recommendedDataTrackingFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await recommendDataTrackingPrompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('Failed to get tracking recommendations from AI.');
+    }
+    return output;
   }
 );

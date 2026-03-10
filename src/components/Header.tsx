@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import { Button } from "./ui/button";
-import { History, LayoutDashboard } from "lucide-react";
+import { History, LayoutDashboard, Pill, BarChart } from "lucide-react";
 
 export default function Header() {
   return (
@@ -22,6 +22,18 @@ export default function Header() {
             <Link href="/history">
               <History className="mr-2 h-4 w-4" />
               History
+            </Link>
+          </Button>
+           <Button variant="ghost" asChild>
+            <Link href="/medications">
+              <Pill className="mr-2 h-4 w-4" />
+              Medications
+            </Link>
+          </Button>
+           <Button variant="ghost" asChild>
+            <Link href="/data-trackers">
+              <BarChart className="mr-2 h-4 w-4" />
+              Data Trackers
             </Link>
           </Button>
         </nav>

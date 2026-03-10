@@ -208,25 +208,7 @@ export default function OnboardingPage() {
   };
   
   const handleDeleteClarifiedMed = (idToDelete: number) => {
-    const indexToDelete = medicationClarificationEdits.findIndex(med => med.id === idToDelete);
-    if (indexToDelete === -1) {
-        return;
-    }
-    
     setMedicationClarificationEdits(prev => prev.filter(med => med.id !== idToDelete));
-    setClarifiedMeds(prev => {
-      if (!prev) {
-        return null;
-      }
-      const newClarifiedMedsList = prev.medications.filter((_, i) => i !== indexToDelete);
-      if(newClarifiedMedsList.length === 0){
-          return null;
-      }
-      return {
-        ...prev,
-        medications: newClarifiedMedsList,
-      };
-    });
   };
 
   const handleMedicationNext = () => {
@@ -244,7 +226,7 @@ export default function OnboardingPage() {
           const result = await medicationInputClarification({
             medicationInput: rawInput,
           });
-          if (result.clarificationNeeded) {
+          if (result.clarificationNeeded && result.medications.length > 0) {
             setClarifiedMeds(result);
             setMedicationClarificationEdits(
               result.medications.map((med) => ({
@@ -253,7 +235,7 @@ export default function OnboardingPage() {
               }))
             );
           } else {
-            updateData({ medications: result.medications });
+            updateData({ medications: result.medications.filter(m => m.name) });
             goNext();
           }
         } catch (error) {
@@ -400,119 +382,6 @@ export default function OnboardingPage() {
         return (
           <motion.div {...motionProps} key="step-3">
             <h2 className="text-2xl font-bold mb-6 font-headline">
-              Are you taking any medications?
-            </h2>
-            <p className="text-foreground/80 mb-4 max-w-xl mx-auto">
-              Enter any medications or supplements you're taking. Please include
-              dosage if you can. (e.g., "Aspirin 81mg daily", "Vitamin D 2000
-              IU")
-            </p>
-            {clarifiedMeds ? (
-              <div className="space-y-4 text-left max-w-lg mx-auto">
-                <h3 className="text-lg font-semibold">
-                  Please clarify your medications:
-                </h3>
-                <p className="text-muted-foreground text-sm">
-                  Our AI assistant needs a little more information. Please fill
-                  in the missing details.
-                </p>
-                {medicationClarificationEdits.map((med, index) => {
-                  const note = clarifiedMeds.medications.find(cm => cm.name === med.name)?.notes;
-                  const isDosageNote = !!note?.toLowerCase().includes("dosage");
-                  const isNameNote = !!note && !isDosageNote;
-
-                  return (
-                    <Card key={med.id} className="relative group">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="absolute top-2 right-2 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                        onClick={() => handleDeleteClarifiedMed(med.id!)}
-                        aria-label="Delete medication"
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                      <CardContent className="pt-6 space-y-4">
-                        <div>
-                          <Label htmlFor={`med-name-${index}`}>
-                            Medication Name
-                          </Label>
-                          <Input
-                            id={`med-name-${index}`}
-                            value={med.name}
-                            onChange={(e) =>
-                              handleMedClarificationChange(
-                                index,
-                                "name",
-                                e.target.value
-                              )
-                            }
-                            className={cn(
-                              "mt-1",
-                              isNameNote && "ring-1 ring-destructive"
-                            )}
-                          />
-                          {isNameNote && (
-                            <p className="text-sm text-destructive mt-1">
-                              {note}
-                            </p>
-                          )}
-                        </div>
-                        <div>
-                          <Label htmlFor={`med-dosage-${index}`}>Dosage</Label>
-                          <Input
-                            id={`med-dosage-${index}`}
-                            value={med.dosage}
-                            placeholder="e.g., 250mg daily"
-                            onChange={(e) =>
-                              handleMedClarificationChange(
-                                index,
-                                "dosage",
-                                e.target.value
-                              )
-                            }
-                            className={cn(
-                              "mt-1",
-                              isDosageNote && "ring-1 ring-destructive"
-                            )}
-                          />
-                          {isDosageNote && (
-                            <p className="text-sm text-destructive mt-1">
-                              {note}
-                            </p>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-                <div className="flex justify-between items-center pt-2">
-                    <Button variant="link" className="text-sm text-muted-foreground p-0 h-auto" onClick={() => setClarifiedMeds(null)}>
-                        Want to start over?
-                    </Button>
-                    <p className="text-sm text-muted-foreground">
-                    Click "Next" to confirm.
-                    </p>
-                </div>
-              </div>
-            ) : (
-              <Textarea
-                placeholder="List your medications here..."
-                className="min-h-[120px] max-w-lg mx-auto"
-                onChange={(e) =>
-                  updateData({
-                    medications: [{ name: e.target.value, dosage: "" }],
-                  })
-                }
-                value={onboardingData.medications[0]?.name || ""}
-              />
-            )}
-          </motion.div>
-        );
-      case 4:
-        return (
-          <motion.div {...motionProps} key="step-4">
-            <h2 className="text-2xl font-bold mb-6 font-headline">
               What are your health goals?
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
@@ -544,6 +413,123 @@ export default function OnboardingPage() {
                 </Label>
               ))}
             </div>
+          </motion.div>
+        );
+      case 4:
+        return (
+            <motion.div {...motionProps} key="step-4">
+            <h2 className="text-2xl font-bold mb-6 font-headline">
+              Are you taking any medications?
+            </h2>
+            <p className="text-foreground/80 mb-4 max-w-xl mx-auto">
+              Enter any medications or supplements you're taking. Please include
+              dosage if you can. (e.g., "Aspirin 81mg daily", "Vitamin D 2000
+              IU")
+            </p>
+            {clarifiedMeds ? (
+              <div className="space-y-4 text-left max-w-lg mx-auto">
+                <h3 className="text-lg font-semibold">
+                  Please clarify your medications:
+                </h3>
+                <p className="text-muted-foreground text-sm">
+                  Our AI assistant needs a little more information. Please fill
+                  in the missing details.
+                </p>
+                {medicationClarificationEdits.map((med, index) => {
+                  const originalMed = clarifiedMeds.medications[index];
+                  const note = originalMed?.notes;
+                  const isDosageNote = !!note?.toLowerCase().includes("dosage");
+                  const isNameNote = !!note && !isDosageNote;
+
+                  return (
+                    <Card key={med.id} className="relative group">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute top-2 right-2 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                        onClick={() => handleDeleteClarifiedMed(med.id!)}
+                        aria-label="Delete medication"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                      <CardContent className="pt-6 space-y-4">
+                        <div>
+                          <Label htmlFor={`med-name-${med.id}`}>
+                            Medication Name
+                          </Label>
+                          <Input
+                            id={`med-name-${med.id}`}
+                            value={med.name}
+                            onChange={(e) =>
+                              handleMedClarificationChange(
+                                index,
+                                "name",
+                                e.target.value
+                              )
+                            }
+                            className={cn(
+                              "mt-1",
+                              isNameNote && "ring-1 ring-destructive"
+                            )}
+                          />
+                          {isNameNote && (
+                            <p className="text-sm text-destructive mt-1">
+                              {note}
+                            </p>
+                          )}
+                        </div>
+                        <div>
+                          <Label htmlFor={`med-dosage-${med.id}`}>Dosage</Label>
+                          <Input
+                            id={`med-dosage-${med.id}`}
+                            value={med.dosage}
+                            placeholder="e.g., 250mg daily"
+                            onChange={(e) =>
+                              handleMedClarificationChange(
+                                index,
+                                "dosage",
+                                e.target.value
+                              )
+                            }
+                            className={cn(
+                              "mt-1",
+                              isDosageNote && "ring-1 ring-destructive"
+                            )}
+                          />
+                          {isDosageNote && (
+                            <p className="text-sm text-destructive mt-1">
+                              {note}
+                            </p>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+                <div className="flex justify-between items-center pt-2">
+                    <Button variant="link" className="text-sm text-muted-foreground p-0 h-auto" onClick={() => {
+                        setClarifiedMeds(null)
+                        setMedicationClarificationEdits([])
+                    }}>
+                        Want to start over?
+                    </Button>
+                    <p className="text-sm text-muted-foreground">
+                    Click "Next" to confirm.
+                    </p>
+                </div>
+              </div>
+            ) : (
+              <Textarea
+                placeholder="List your medications here... e.g. Aspirin 81mg daily, Vitamin D 2000 IU"
+                className="min-h-[120px] max-w-lg mx-auto"
+                onChange={(e) =>
+                  updateData({
+                    medications: [{ name: e.target.value, dosage: "" }],
+                  })
+                }
+                value={onboardingData.medications[0]?.name || ""}
+              />
+            )}
           </motion.div>
         );
       case 5:
@@ -593,9 +579,6 @@ export default function OnboardingPage() {
             <h2 className="text-2xl font-bold mb-6 font-headline">
               Select Your Data Collection Tools
             </h2>
-            <p className="text-foreground/80 mb-8 max-w-2xl mx-auto">
-              Choose one tool for each data type you've selected.
-            </p>
             <div className="space-y-8 max-w-5xl mx-auto text-center">
               {onboardingData.preferredTracking.map((trackingType) => (
                 <div key={trackingType}>
@@ -629,8 +612,8 @@ export default function OnboardingPage() {
                                 />
                             </div>
                             <div className="p-4 flex flex-col flex-grow text-center">
-                                <CardTitle className="text-lg font-semibold">{product.name}</CardTitle>
                                 <p className="text-base font-medium mt-1">{product.price}</p>
+                                <CardTitle className="text-lg font-semibold">{product.name}</CardTitle>
                                 
                                 {product.monthlyCost && (
                                     <p className="text-sm text-muted-foreground">{product.monthlyCost}</p>
@@ -658,7 +641,7 @@ export default function OnboardingPage() {
                                       updateData({
                                         selectedProducts: {
                                           ...onboardingData.selectedProducts,
-                                          [trackingType]: product.name,
+                                          [trackingType]: onboardingData.selectedProducts[trackingType] === product.name ? '' : product.name,
                                         },
                                       });
                                     }}
@@ -714,9 +697,9 @@ export default function OnboardingPage() {
     if (isPending) return;
 
     if (step === 3) {
-      handleMedicationNext();
-    } else if (step === 4) {
       handleHealthGoalsNext();
+    } else if (step === 4) {
+      handleMedicationNext();
     } else if (step === 6) {
       setStep(7);
       handleGenerateGem();
