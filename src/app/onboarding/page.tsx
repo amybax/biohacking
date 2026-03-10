@@ -380,44 +380,7 @@ export default function OnboardingPage() {
         );
       case 3:
         return (
-          <motion.div {...motionProps} key="step-3">
-            <h2 className="text-2xl font-bold mb-6 font-headline">
-              What are your health goals?
-            </h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
-              {HEALTH_GOALS.map((goal) => (
-                <Label
-                  key={goal}
-                  htmlFor={goal}
-                  className={cn(
-                    "flex h-full cursor-pointer items-center justify-center rounded-lg border-2 p-4 text-center font-medium transition-colors",
-                    onboardingData.healthGoals.includes(goal)
-                      ? "border-accent bg-accent/20"
-                      : "border-border bg-transparent hover:border-accent hover:bg-accent/10"
-                  )}
-                >
-                  <Checkbox
-                    id={goal}
-                    className="sr-only"
-                    checked={onboardingData.healthGoals.includes(goal)}
-                    onCheckedChange={(checked) => {
-                      const newGoals = checked
-                        ? [...onboardingData.healthGoals, goal]
-                        : onboardingData.healthGoals.filter(
-                            (g) => g !== goal
-                          );
-                      updateData({ healthGoals: newGoals });
-                    }}
-                  />
-                  {goal}
-                </Label>
-              ))}
-            </div>
-          </motion.div>
-        );
-      case 4:
-        return (
-            <motion.div {...motionProps} key="step-4">
+            <motion.div {...motionProps} key="step-3">
             <h2 className="text-2xl font-bold mb-6 font-headline">
               Are you taking any medications?
             </h2>
@@ -530,6 +493,43 @@ export default function OnboardingPage() {
                 value={onboardingData.medications[0]?.name || ""}
               />
             )}
+          </motion.div>
+        );
+      case 4:
+        return (
+          <motion.div {...motionProps} key="step-4">
+            <h2 className="text-2xl font-bold mb-6 font-headline">
+              What are your health goals?
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
+              {HEALTH_GOALS.map((goal) => (
+                <Label
+                  key={goal}
+                  htmlFor={goal}
+                  className={cn(
+                    "flex h-full cursor-pointer items-center justify-center rounded-lg border-2 p-4 text-center font-medium transition-colors",
+                    onboardingData.healthGoals.includes(goal)
+                      ? "border-accent bg-accent/20"
+                      : "border-border bg-transparent hover:border-accent hover:bg-accent/10"
+                  )}
+                >
+                  <Checkbox
+                    id={goal}
+                    className="sr-only"
+                    checked={onboardingData.healthGoals.includes(goal)}
+                    onCheckedChange={(checked) => {
+                      const newGoals = checked
+                        ? [...onboardingData.healthGoals, goal]
+                        : onboardingData.healthGoals.filter(
+                            (g) => g !== goal
+                          );
+                      updateData({ healthGoals: newGoals });
+                    }}
+                  />
+                  {goal}
+                </Label>
+              ))}
+            </div>
           </motion.div>
         );
       case 5:
@@ -697,9 +697,9 @@ export default function OnboardingPage() {
     if (isPending) return;
 
     if (step === 3) {
-      handleHealthGoalsNext();
-    } else if (step === 4) {
       handleMedicationNext();
+    } else if (step === 4) {
+      handleHealthGoalsNext();
     } else if (step === 6) {
       setStep(7);
       handleGenerateGem();
