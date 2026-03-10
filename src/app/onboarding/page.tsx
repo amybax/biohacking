@@ -312,7 +312,7 @@ export default function OnboardingPage() {
     switch (step) {
       case 1:
         return (
-          <motion.div {...motionProps} key={1}>
+          <motion.div {...motionProps} key="step-1">
             <h1 className="text-3xl font-bold mb-2 font-headline">
               Welcome to Aura Ascent
             </h1>
@@ -329,7 +329,7 @@ export default function OnboardingPage() {
         );
       case 2:
         return (
-          <motion.div {...motionProps} key={2}>
+          <motion.div {...motionProps} key="step-2">
             <h2 className="text-2xl font-bold mb-6 font-headline">
               Let's get to know you a bit better
             </h2>
@@ -398,7 +398,7 @@ export default function OnboardingPage() {
         );
       case 3:
         return (
-          <motion.div {...motionProps} key={4}>
+          <motion.div {...motionProps} key="step-3">
             <h2 className="text-2xl font-bold mb-6 font-headline">
               Are you taking any medications?
             </h2>
@@ -511,7 +511,7 @@ export default function OnboardingPage() {
         );
       case 4:
         return (
-          <motion.div {...motionProps} key={3}>
+          <motion.div {...motionProps} key="step-4">
             <h2 className="text-2xl font-bold mb-6 font-headline">
               What are your health goals?
             </h2>
@@ -548,7 +548,7 @@ export default function OnboardingPage() {
         );
       case 5:
         return (
-            <motion.div {...motionProps} key={5}>
+            <motion.div {...motionProps} key="step-5">
               <h2 className="text-2xl font-bold mb-6 font-headline">
                 What data do you want to track?
               </h2>
@@ -589,7 +589,7 @@ export default function OnboardingPage() {
         );
       case 6:
         return (
-          <motion.div {...motionProps} key={6}>
+          <motion.div {...motionProps} key="step-6">
             <h2 className="text-2xl font-bold mb-6 font-headline">
               Select Your Data Collection Tools
             </h2>
@@ -681,7 +681,7 @@ export default function OnboardingPage() {
         return (
           <motion.div
             {...motionProps}
-            key={7}
+            key="step-7"
             className="flex flex-col items-center justify-center"
           >
             <div className="relative mb-8">
