@@ -398,43 +398,6 @@ export default function OnboardingPage() {
         );
       case 3:
         return (
-          <motion.div {...motionProps} key={3}>
-            <h2 className="text-2xl font-bold mb-6 font-headline">
-              What are your health goals?
-            </h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
-              {HEALTH_GOALS.map((goal) => (
-                <Label
-                  key={goal}
-                  htmlFor={goal}
-                  className={cn(
-                    "flex h-full cursor-pointer items-center justify-center rounded-lg border-2 p-4 text-center font-medium transition-colors",
-                    onboardingData.healthGoals.includes(goal)
-                      ? "border-accent bg-accent/20"
-                      : "border-border bg-transparent hover:border-accent hover:bg-accent/10"
-                  )}
-                >
-                  <Checkbox
-                    id={goal}
-                    className="sr-only"
-                    checked={onboardingData.healthGoals.includes(goal)}
-                    onCheckedChange={(checked) => {
-                      const newGoals = checked
-                        ? [...onboardingData.healthGoals, goal]
-                        : onboardingData.healthGoals.filter(
-                            (g) => g !== goal
-                          );
-                      updateData({ healthGoals: newGoals });
-                    }}
-                  />
-                  {goal}
-                </Label>
-              ))}
-            </div>
-          </motion.div>
-        );
-      case 4:
-        return (
           <motion.div {...motionProps} key={4}>
             <h2 className="text-2xl font-bold mb-6 font-headline">
               Are you taking any medications?
@@ -454,12 +417,12 @@ export default function OnboardingPage() {
                   in the missing details.
                 </p>
                 {medicationClarificationEdits.map((med, index) => {
-                  const note = clarifiedMeds.medications[index]?.notes;
+                  const note = clarifiedMeds.medications.find(cm => cm.name === med.name)?.notes;
                   const isDosageNote = !!note?.toLowerCase().includes("dosage");
                   const isNameNote = !!note && !isDosageNote;
 
                   return (
-                    <Card key={med.id ?? index} className="relative group">
+                    <Card key={med.id} className="relative group">
                       <Button
                         variant="ghost"
                         size="icon"
@@ -546,6 +509,43 @@ export default function OnboardingPage() {
             )}
           </motion.div>
         );
+      case 4:
+        return (
+          <motion.div {...motionProps} key={3}>
+            <h2 className="text-2xl font-bold mb-6 font-headline">
+              What are your health goals?
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
+              {HEALTH_GOALS.map((goal) => (
+                <Label
+                  key={goal}
+                  htmlFor={goal}
+                  className={cn(
+                    "flex h-full cursor-pointer items-center justify-center rounded-lg border-2 p-4 text-center font-medium transition-colors",
+                    onboardingData.healthGoals.includes(goal)
+                      ? "border-accent bg-accent/20"
+                      : "border-border bg-transparent hover:border-accent hover:bg-accent/10"
+                  )}
+                >
+                  <Checkbox
+                    id={goal}
+                    className="sr-only"
+                    checked={onboardingData.healthGoals.includes(goal)}
+                    onCheckedChange={(checked) => {
+                      const newGoals = checked
+                        ? [...onboardingData.healthGoals, goal]
+                        : onboardingData.healthGoals.filter(
+                            (g) => g !== goal
+                          );
+                      updateData({ healthGoals: newGoals });
+                    }}
+                  />
+                  {goal}
+                </Label>
+              ))}
+            </div>
+          </motion.div>
+        );
       case 5:
         return (
             <motion.div {...motionProps} key={5}>
@@ -594,9 +594,9 @@ export default function OnboardingPage() {
               Select Your Data Collection Tools
             </h2>
             <p className="text-foreground/80 mb-8 max-w-2xl mx-auto">
-              Choose one tool for each data type you've selected. Use the buttons to select a tool or learn more.
+              Choose one tool for each data type you've selected.
             </p>
-            <div className="space-y-8 max-w-5xl mx-auto text-left">
+            <div className="space-y-8 max-w-5xl mx-auto text-center">
               {onboardingData.preferredTracking.map((trackingType) => (
                 <div key={trackingType}>
                   <h3 className="text-xl font-semibold mb-4">
@@ -618,9 +618,9 @@ export default function OnboardingPage() {
                                 : "border-border"
                             )}
                           >
-                             <div className="bg-white overflow-hidden">
+                             <div className="w-full overflow-hidden">
                                 <Image
-                                    src={product.imageUrl}
+                                    src={`${product.imageUrl}?v=2`}
                                     alt={product.name}
                                     width={360}
                                     height={190}
@@ -628,9 +628,9 @@ export default function OnboardingPage() {
                                     data-ai-hint={product.imageHint}
                                 />
                             </div>
-                            <div className="p-4 flex flex-col flex-grow">
-                                <CardTitle className="text-base font-medium">{product.name}</CardTitle>
-                                <p className="text-lg font-semibold mt-1">{product.price}</p>
+                            <div className="p-4 flex flex-col flex-grow text-center">
+                                <CardTitle className="text-lg font-semibold">{product.name}</CardTitle>
+                                <p className="text-base font-medium mt-1">{product.price}</p>
                                 
                                 {product.monthlyCost && (
                                     <p className="text-sm text-muted-foreground">{product.monthlyCost}</p>
@@ -642,7 +642,7 @@ export default function OnboardingPage() {
                                 )}
 
                                 {product.tags && product.tags.length > 0 && (
-                                    <div className="flex flex-wrap gap-1 mt-2">
+                                    <div className="flex flex-wrap gap-1 mt-2 justify-center">
                                     {product.tags.map((tag) => (
                                         <Badge key={tag} variant="secondary">{tag}</Badge>
                                     ))}
@@ -714,9 +714,9 @@ export default function OnboardingPage() {
     if (isPending) return;
 
     if (step === 3) {
-      handleHealthGoalsNext();
-    } else if (step === 4) {
       handleMedicationNext();
+    } else if (step === 4) {
+      handleHealthGoalsNext();
     } else if (step === 6) {
       setStep(7);
       handleGenerateGem();
