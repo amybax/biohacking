@@ -1,7 +1,7 @@
 "use client";
 
-import { useSearchParams, useRouter, Suspense } from 'next/navigation';
-import { useEffect, useState, useTransition } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { useEffect, useState, useTransition, Suspense } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { dataCollectionMethodRecommendation } from '@/lib/actions';
 import type { StoredGem, DataCollectionRecommendation, SelectedDataCollection } from '@/lib/types';
