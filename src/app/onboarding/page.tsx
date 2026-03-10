@@ -75,6 +75,7 @@ export default function OnboardingPage() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
   const cakeIconRef = useRef<SVGSVGElement>(null);
+  const medIdCounter = useRef(0);
   const [
     confettiSource,
     setConfettiSource,
@@ -206,15 +207,24 @@ export default function OnboardingPage() {
     setMedicationClarificationEdits(newMeds);
   };
   
-  const handleDeleteClarifiedMed = (indexToDelete: number) => {
-    setMedicationClarificationEdits(prev => prev.filter((_, i) => i !== indexToDelete));
+  const handleDeleteClarifiedMed = (idToDelete: number) => {
+    const indexToDelete = medicationClarificationEdits.findIndex(med => med.id === idToDelete);
+    if (indexToDelete === -1) {
+        return;
+    }
+    
+    setMedicationClarificationEdits(prev => prev.filter(med => med.id !== idToDelete));
     setClarifiedMeds(prev => {
       if (!prev) {
         return null;
       }
+      const newClarifiedMedsList = prev.medications.filter((_, i) => i !== indexToDelete);
+      if(newClarifiedMedsList.length === 0){
+          return null;
+      }
       return {
         ...prev,
-        medications: prev.medications.filter((_, i) => i !== indexToDelete)
+        medications: newClarifiedMedsList,
       };
     });
   };
@@ -236,7 +246,12 @@ export default function OnboardingPage() {
           });
           if (result.clarificationNeeded) {
             setClarifiedMeds(result);
-            setMedicationClarificationEdits(result.medications);
+            setMedicationClarificationEdits(
+              result.medications.map((med) => ({
+                ...med,
+                id: medIdCounter.current++,
+              }))
+            );
           } else {
             updateData({ medications: result.medications });
             goNext();
@@ -444,12 +459,12 @@ export default function OnboardingPage() {
                   const isNameNote = !!note && !isDosageNote;
 
                   return (
-                    <Card key={index} className="relative group">
+                    <Card key={med.id ?? index} className="relative group">
                       <Button
                         variant="ghost"
                         size="icon"
                         className="absolute top-2 right-2 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                        onClick={() => handleDeleteClarifiedMed(index)}
+                        onClick={() => handleDeleteClarifiedMed(med.id!)}
                         aria-label="Delete medication"
                       >
                         <X className="h-4 w-4" />
@@ -603,39 +618,37 @@ export default function OnboardingPage() {
                                 : "border-border"
                             )}
                           >
-                            <Image
-                              src={product.imageUrl}
-                              alt={product.name}
-                              width={0}
-                              height={0}
-                              sizes="100vw"
-                              className="w-full h-auto"
-                              data-ai-hint={product.imageHint}
-                            />
-                            <CardHeader className="p-4 pb-2 text-center">
-                              <p className="text-base font-semibold">{product.price}</p>
-                              <CardTitle className="text-lg font-medium">{product.name}</CardTitle>
-                              {product.tags && product.tags.length > 0 && (
-                                <div className="flex flex-wrap gap-1 justify-center pt-1">
-                                  {product.tags.map((tag) => (
-                                    <Badge key={tag} variant="secondary">{tag}</Badge>
-                                  ))}
-                                </div>
-                              )}
-                            </CardHeader>
-                            <CardContent className="p-4 pt-0 text-center flex-grow">
-                                <div className="space-y-1">
-                                  
-                                  {product.monthlyCost && (
-                                    <p className="text-sm">{product.monthlyCost}</p>
-                                  )}
-                                </div>
+                             <div className="bg-white overflow-hidden">
+                                <Image
+                                    src={product.imageUrl}
+                                    alt={product.name}
+                                    width={360}
+                                    height={190}
+                                    className="w-full h-auto object-cover"
+                                    data-ai-hint={product.imageHint}
+                                />
+                            </div>
+                            <div className="p-4 flex flex-col flex-grow">
+                                <CardTitle className="text-base font-medium">{product.name}</CardTitle>
+                                <p className="text-lg font-semibold mt-1">{product.price}</p>
+                                
+                                {product.monthlyCost && (
+                                    <p className="text-sm text-muted-foreground">{product.monthlyCost}</p>
+                                )}
                                 {product.notes && (
                                   <p className="text-xs text-muted-foreground mt-2">
                                     {product.notes}
                                   </p>
                                 )}
-                            </CardContent>
+
+                                {product.tags && product.tags.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 mt-2">
+                                    {product.tags.map((tag) => (
+                                        <Badge key={tag} variant="secondary">{tag}</Badge>
+                                    ))}
+                                    </div>
+                                )}
+                            </div>
                             <CardFooter className="grid grid-cols-2 gap-2 p-4 mt-auto">
                                 <Button asChild variant="outline">
                                     <a href={product.url} target="_blank" rel="noopener noreferrer">Learn more</a>

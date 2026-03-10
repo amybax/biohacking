@@ -16,6 +16,7 @@ export type Medication = {
   name: string;
   dosage: string;
   notes?: string;
+  id?: number;
 };
 
 export type ClarifiedMeds = Awaited<ReturnType<typeof medicationInputClarification>>;
