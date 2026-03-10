@@ -585,7 +585,7 @@ export default function OnboardingPage() {
               {onboardingData.preferredTracking.map((trackingType) => (
                 <div key={trackingType}>
                   <h3 className="text-xl font-semibold mb-4">
-                    {trackingType}
+                    {trackingType.replace(" (Continuous Glucose Monitor)","")}
                   </h3>
                   <div
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
@@ -603,7 +603,7 @@ export default function OnboardingPage() {
                                 : "border-border"
                             )}
                           >
-                             <div className="relative w-full aspect-video">
+                             <div className="relative w-full aspect-[36/19]">
                               <Image
                                 src={product.imageUrl}
                                 alt={product.name}
@@ -613,7 +613,8 @@ export default function OnboardingPage() {
                               />
                             </div>
                             <CardHeader className="p-4 pb-2 text-center">
-                              <CardTitle className="text-xl">{product.name}</CardTitle>
+                              <p className="text-lg font-semibold">{product.price}</p>
+                              <CardTitle className="text-base font-medium">{product.name}</CardTitle>
                               {product.tags && product.tags.length > 0 && (
                                 <div className="flex flex-wrap gap-1 justify-center pt-1">
                                   {product.tags.map((tag) => (
@@ -624,11 +625,9 @@ export default function OnboardingPage() {
                             </CardHeader>
                             <CardContent className="p-4 pt-0 text-center flex-grow">
                                 <div className="space-y-1">
-                                  {product.price && (
-                                    <p className="text-lg font-semibold">{product.price}</p>
-                                  )}
+                                  
                                   {product.monthlyCost && (
-                                    <p className="text-base">{product.monthlyCost}</p>
+                                    <p className="text-sm">{product.monthlyCost}</p>
                                   )}
                                 </div>
                                 {product.notes && (
