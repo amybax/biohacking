@@ -81,6 +81,7 @@ export default function OnboardingPage() {
     confettiSource,
     setConfettiSource,
   ] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const [customHealthGoal, setCustomHealthGoal] = useState("");
 
   useEffect(() => {
     const handleResize = () => {
@@ -189,12 +190,18 @@ export default function OnboardingPage() {
 
   const handleHealthGoalsNext = () => {
     startTransition(async () => {
-      if (onboardingData.healthGoals.length > 0) {
+      const finalGoals = onboardingData.healthGoals.filter(g => g !== 'Other');
+      if (onboardingData.healthGoals.includes('Other') && customHealthGoal.trim()) {
+          finalGoals.push(customHealthGoal.trim());
+      }
+      
+      if (finalGoals.length > 0) {
         try {
           const { recommendedTrackingTypes } = await recommendedDataTracking({
-            healthGoals: onboardingData.healthGoals,
+            healthGoals: finalGoals,
           });
           updateData({ 
+            healthGoals: finalGoals,
             recommendedTracking: recommendedTrackingTypes, 
             preferredTracking: recommendedTrackingTypes 
           });
@@ -206,7 +213,7 @@ export default function OnboardingPage() {
           });
         }
       } else {
-        updateData({ recommendedTracking: [], preferredTracking: [] });
+        updateData({ healthGoals: finalGoals, recommendedTracking: [], preferredTracking: [] });
       }
       goNext();
     });
@@ -542,7 +549,46 @@ export default function OnboardingPage() {
                 {goal}
               </Label>
             ))}
+            <Label
+              key="Other"
+              htmlFor="Other"
+              className={cn(
+                "flex h-full cursor-pointer items-center justify-center rounded-lg border-2 p-4 text-center font-medium transition-colors",
+                onboardingData.healthGoals.includes("Other")
+                  ? "border-accent bg-accent/20"
+                  : "border-border bg-transparent hover:border-accent hover:bg-accent/10"
+              )}
+            >
+              <Checkbox
+                id="Other"
+                className="sr-only"
+                checked={onboardingData.healthGoals.includes("Other")}
+                onCheckedChange={(checked) => {
+                  const newGoals = checked
+                    ? [...onboardingData.healthGoals, "Other"]
+                    : onboardingData.healthGoals.filter((g) => g !== "Other");
+                  if (!checked) {
+                    setCustomHealthGoal("");
+                  }
+                  updateData({ healthGoals: newGoals });
+                }}
+              />
+              Other
+            </Label>
           </div>
+          {onboardingData.healthGoals.includes("Other") && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-4 max-w-2xl mx-auto"
+            >
+              <Input
+                placeholder="Please specify your health goal"
+                value={customHealthGoal}
+                onChange={(e) => setCustomHealthGoal(e.target.value)}
+              />
+            </motion.div>
+          )}
         </motion.div>
       );
       break;
