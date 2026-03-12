@@ -9,7 +9,7 @@ export default function Header() {
       <div className="container flex h-16 max-w-screen-2xl items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <Logo className="h-6 w-6" />
-          <span className="font-bold inline-block font-headline">Aura Ascent</span>
+          <span className="font-bold inline-block font-headline">Peppy</span>
         </Link>
         <nav className="flex items-center space-x-2 ml-auto">
            <Button variant="ghost" asChild>

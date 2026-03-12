@@ -14,14 +14,14 @@ export default function Home() {
       </div>
 
       <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tight text-foreground mb-4">
-        Welcome to Aura Ascent
+        Welcome to Peppy
       </h1>
       <p className="max-w-2xl text-lg md:text-xl text-foreground/80 mb-8">
         Discover your personalized path to wellness. Let's create your unique 'Gemini Gem' to guide your journey towards physical, mental, and emotional harmony.
       </p>
       <div className="flex flex-col sm:flex-row gap-4">
         <Button asChild size="lg" className="font-bold group">
-          <Link href="/onboarding">
+          <Link href="/onboarding" prefetch={false}>
             Get Started
             <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
           </Link>

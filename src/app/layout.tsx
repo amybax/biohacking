@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Aura Ascent",
+  title: "Peppy",
   description: "Personalized wellness journeys powered by AI.",
 };
 

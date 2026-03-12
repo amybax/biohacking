@@ -296,16 +296,13 @@ export default function OnboardingPage() {
       CurrentStep = (
         <motion.div {...motionProps} key="step-1">
           <h1 className="text-3xl font-bold mb-2 font-headline">
-            Welcome to Aura Ascent
+            Welcome to Peppy
           </h1>
           <p className="text-foreground/80 mb-6">
             Let's begin your personalized wellness journey
           </p>
           <p className="text-foreground/80 mb-6 max-w-2xl mx-auto">
-            I'm going to ask you a few questions to understand what your
-            wellness goals are to determine what information we will want to
-            track. This will empower you to know your body better and we'll
-            work together to help you achieve your goals.
+            Let’s define your wellness goals. By identifying the right metrics to track, you can gain a deeper understanding of your body and start designing a life that works with your biology.
           </p>
         </motion.div>
       );
