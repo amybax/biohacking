@@ -129,30 +129,44 @@ export default function OnboardingPage() {
     today.setHours(0, 0, 0, 0);
 
     const currentYear = today.getFullYear();
-
-    const birthdayCandidates = [
-      new Date(currentYear - 1, month - 1, day),
-      new Date(currentYear, month - 1, day),
-      new Date(currentYear + 1, month - 1, day),
-    ];
-
-    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
-
+    let birthDateThisYear = new Date(currentYear, month - 1, day);
+    
     let message: string | null = null;
-    for (const bday of birthdayCandidates) {
-      const diff = bday.getTime() - today.getTime();
-      if (diff > 0 && diff <= thirtyDaysMs) {
+    let doShowConfetti = false;
+    
+    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+    
+    // Check for upcoming birthday
+    let diffMs = birthDateThisYear.getTime() - today.getTime();
+    if (diffMs >= 0 && diffMs <= thirtyDaysMs) {
         message = "Happy (almost) Birthday!";
-        break;
-      }
-      if (diff < 0 && diff >= -thirtyDaysMs) {
-        message = "Happy (belated) Birthday!";
-        break;
-      }
+        doShowConfetti = true;
+    }
+
+    // Check for recent past birthday
+    if (!message) {
+        let thirtyDaysAgo = new Date(today.getTime() - thirtyDaysMs);
+        if (birthDateThisYear < today && birthDateThisYear >= thirtyDaysAgo) {
+            message = "Happy (belated) Birthday!";
+            doShowConfetti = true;
+        }
+    }
+    
+    // If no recent/upcoming, calculate days until next birthday
+    if (!message) {
+        let nextBirthday = birthDateThisYear;
+        if (birthDateThisYear < today) {
+            nextBirthday = new Date(currentYear + 1, month - 1, day);
+        }
+        const daysUntil = Math.ceil((nextBirthday.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        if (daysUntil > 0) {
+             message = `It’s only ${daysUntil} ${daysUntil === 1 ? 'day' : 'days'} until your birthday! Should we start celebrating now?`;
+        }
     }
 
     setBirthdayMessage(message);
-    if (message) {
+
+    if (doShowConfetti) {
       if (cakeIconRef.current) {
         const rect = cakeIconRef.current.getBoundingClientRect();
         setConfettiSource({
@@ -299,7 +313,7 @@ export default function OnboardingPage() {
             Welcome to Peppy
           </h1>
           <p className="text-foreground/80 mb-6">
-            Let's begin your personalized wellness journey
+            Put some pep in your step
           </p>
           <p className="text-foreground/80 mb-6 max-w-2xl mx-auto">
             Let’s define your wellness goals. By identifying the right metrics to track, you can gain a deeper understanding of your body and start designing a life that works with your biology.
@@ -346,7 +360,7 @@ export default function OnboardingPage() {
             </div>
             <div>
               <Label htmlFor="birthday" className="font-semibold">
-                What's your Birthday?
+                When is your birthday?
               </Label>
               <div className="flex items-center gap-3 mt-2">
                 <Cake
